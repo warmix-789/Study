@@ -3,6 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (() => {
+            try {
+                const savedTheme = localStorage.getItem("diary-theme");
+                const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light";
+                document.documentElement.dataset.theme =
+                    savedTheme === "dark" || savedTheme === "light"
+                        ? savedTheme
+                        : systemTheme;
+            } catch (error) {
+                document.documentElement.dataset.theme = "light";
+            }
+        })();
+    </script>
 
     <title>Дневничок — электронный журнал</title>
 
@@ -13,13 +29,39 @@
 
     <style>
         :root {
+            color-scheme: light;
             --page-bg: #f5f5f7;
             --text-main: #1d1d1f;
             --text-secondary: #6e6e73;
             --line: #e8e8ed;
+            --surface: #fff;
+            --surface-muted: #fafafd;
+            --input-bg: #fbfbfd;
+            --nav-bg: rgba(255, 255, 255, 0.82);
+            --surface-border: rgba(0, 0, 0, 0.035);
             --blue: #0071e3;
             --blue-hover: #0062c4;
+            --blue-soft: #eaf3ff;
             --shadow: 0 12px 40px rgba(29, 29, 31, 0.06);
+            --page-glow: rgba(0, 113, 227, 0.07);
+        }
+
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --page-bg: #101827;
+            --text-main: #e8edf5;
+            --text-secondary: #a5b1c2;
+            --line: #2b384d;
+            --surface: #182235;
+            --surface-muted: #202c40;
+            --input-bg: #111b2b;
+            --nav-bg: rgba(16, 24, 39, 0.9);
+            --surface-border: rgba(255, 255, 255, 0.07);
+            --blue: #70b7ff;
+            --blue-hover: #4da4ff;
+            --blue-soft: #1a3554;
+            --shadow: 0 12px 40px rgba(0, 0, 0, 0.24);
+            --page-glow: rgba(54, 117, 190, 0.12);
         }
 
         * {
@@ -44,7 +86,7 @@
             background:
                 radial-gradient(
                     ellipse at 10% 0%,
-                    rgba(0, 113, 227, 0.07),
+                    var(--page-glow),
                     transparent 45%
                 ),
                 var(--page-bg);
@@ -74,11 +116,11 @@
             top: 0;
             z-index: 1020;
 
-            background: rgba(255, 255, 255, 0.78);
+            background: var(--nav-bg);
             backdrop-filter: blur(24px) saturate(170%);
             -webkit-backdrop-filter: blur(24px) saturate(170%);
 
-            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            border-bottom: 1px solid var(--line);
         }
 
         .nav-inner {
@@ -137,8 +179,36 @@
 
         .nav-pill:hover,
         .nav-pill.active {
-            background: #eaf3ff;
+            background: var(--blue-soft);
             color: var(--blue);
+        }
+
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--text-main);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.18s, border-color 0.18s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--surface-muted);
+            border-color: var(--blue);
+        }
+
+        .theme-toggle-icon {
+            font-size: 16px;
+            line-height: 1;
         }
 
         /* Основная область */
@@ -149,14 +219,15 @@
         }
 
         .card {
-            background: #fff;
-            border: 1px solid rgba(0, 0, 0, 0.035) !important;
+            background: var(--surface);
+            border: 1px solid var(--surface-border) !important;
             border-radius: 24px !important;
             box-shadow: var(--shadow) !important;
         }
 
         .card-header {
-            background: #fff !important;
+            background: var(--surface) !important;
+            color: var(--text-main);
             padding: 20px 24px;
             border-bottom: 1px solid var(--line) !important;
             border-radius: 24px 24px 0 0 !important;
@@ -193,8 +264,8 @@
         }
 
         .btn-secondary {
-            background: #ededf1 !important;
-            border-color: #ededf1 !important;
+            background: var(--surface-muted) !important;
+            border-color: var(--line) !important;
             color: var(--text-main) !important;
         }
 
@@ -221,21 +292,23 @@
             margin-bottom: 7px;
             font-size: 14px;
             font-weight: 500;
-            color: #515159;
+            color: var(--text-secondary);
         }
 
         .form-control,
         .form-select {
             padding: 12px 15px;
-            background-color: #fbfbfd;
-            border: 1px solid #dcdce3;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--line);
             border-radius: 13px;
             font-size: 15px;
         }
 
         .form-control:focus,
         .form-select:focus {
-            background-color: white;
+            background-color: var(--surface);
+            color: var(--text-main);
             border-color: var(--blue);
             box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.12);
         }
@@ -243,7 +316,7 @@
         /* Таблицы */
         .table {
             --bs-table-bg: transparent;
-            --bs-table-hover-bg: #f5f9ff;
+            --bs-table-hover-bg: var(--blue-soft);
             --bs-table-border-color: var(--line);
 
             margin-bottom: 0;
@@ -253,7 +326,7 @@
 
         .table thead th {
             padding: 16px 12px;
-            background-color: #fafafd;
+            background-color: var(--surface-muted);
             color: var(--text-secondary);
             font-size: 12px;
             font-weight: 600;
@@ -326,8 +399,8 @@
         }
 
         .grade-empty {
-            background: #eeeef3;
-            color: #71717b;
+            background: var(--surface-muted);
+            color: var(--text-secondary);
         }
 
         .has-comment::after {
@@ -354,7 +427,8 @@
         .modal-header,
         .modal-footer {
             padding: 18px 24px;
-            background: #fafafd !important;
+            background: var(--surface-muted) !important;
+            color: var(--text-main);
             border-color: var(--line);
         }
 
@@ -368,7 +442,8 @@
             max-width: calc(100vw - 20px);
             padding: 7px;
 
-            background: rgba(255, 255, 255, 0.94);
+            background: var(--surface);
+            color: var(--text-main);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
 
@@ -396,7 +471,7 @@
         }
 
         button.context-item:hover {
-            background: #eaf3ff;
+            background: var(--blue-soft);
             color: var(--blue);
         }
 
@@ -419,13 +494,14 @@
         }
 
         .alert-info {
-            background: #eaf3ff;
+            background: var(--blue-soft);
             color: #174f89;
         }
 
         .list-group-item {
             padding: 16px 4px;
             background: transparent;
+            color: var(--text-main);
             border: none;
             border-bottom: 1px solid var(--line);
         }
@@ -442,8 +518,191 @@
             font-size: 12px;
         }
 
+        .schedule-mobile,
+        .performance-mobile {
+            display: none;
+        }
+
+        .student-performance-card {
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface);
+        }
+
+        .student-performance-card + .student-performance-card {
+            margin-top: 10px;
+        }
+
+        .student-performance-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .student-performance-name {
+            min-width: 0;
+            color: var(--text-main);
+            font-size: 15px;
+            font-weight: 650;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .student-overall {
+            display: grid;
+            flex: 0 0 auto;
+            justify-items: center;
+            gap: 2px;
+            padding: 7px 11px;
+            border-radius: 12px;
+            background: var(--blue-soft);
+            color: var(--blue);
+            font-size: 11px;
+        }
+
+        .student-overall strong {
+            font-size: 17px;
+        }
+
+        .subject-average-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 7px;
+        }
+
+        .subject-average {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: var(--surface-muted);
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .subject-average span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .subject-average strong {
+            flex: 0 0 auto;
+            color: var(--text-main);
+            font-size: 13px;
+        }
+
+        .schedule-day + .schedule-day {
+            margin-top: 18px;
+        }
+
+        .schedule-date {
+            margin: 0 0 10px;
+            color: var(--blue);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .schedule-lesson {
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface);
+        }
+
+        .schedule-lesson + .schedule-lesson {
+            margin-top: 10px;
+        }
+
+        .schedule-lesson-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .schedule-number {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .schedule-subject {
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--blue-soft);
+            color: var(--blue);
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .schedule-topic {
+            margin: 0 0 10px;
+            color: var(--text-main);
+            font-size: 16px;
+            font-weight: 650;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .schedule-homework {
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--surface-muted);
+            color: var(--text-main);
+            font-size: 14px;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .schedule-homework-label {
+            margin-bottom: 4px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .schedule-mobile-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .schedule-mobile-actions form {
+            margin: 0;
+        }
+
         /* Адаптация для телефонов и небольших планшетов */
         @media screen and (max-width: 767.98px) {
+            .schedule-table,
+            .performance-table {
+                display: none;
+            }
+
+            .schedule-mobile,
+            .performance-mobile {
+                display: block;
+            }
+
+            .schedule-day {
+                padding-top: 4px;
+            }
+
+            .schedule-lesson {
+                padding: 12px;
+                border-radius: 14px;
+            }
+
             .nav-inner {
                 min-height: auto;
                 flex-direction: column;
@@ -578,6 +837,134 @@
             }
         }
 
+        html[data-theme="dark"] .card,
+        html[data-theme="dark"] .modal-content,
+        html[data-theme="dark"] .schedule-lesson,
+        html[data-theme="dark"] .student-performance-card {
+            background-color: var(--surface) !important;
+            color: var(--text-main);
+        }
+
+        html[data-theme="dark"] .card-header,
+        html[data-theme="dark"] .modal-header,
+        html[data-theme="dark"] .modal-footer {
+            background-color: var(--surface-muted) !important;
+            color: var(--text-main);
+            border-color: var(--line) !important;
+        }
+
+        html[data-theme="dark"] .table {
+            --bs-table-color: var(--text-main);
+            --bs-table-bg: transparent;
+            --bs-table-border-color: var(--line);
+            --bs-table-hover-color: var(--text-main);
+            --bs-table-hover-bg: #26364d;
+            color: var(--text-main);
+        }
+
+        html[data-theme="dark"] .table thead th {
+            background-color: var(--surface-muted);
+            color: var(--text-secondary);
+        }
+
+        html[data-theme="dark"] .table tbody td {
+            color: var(--text-main);
+        }
+
+        html[data-theme="dark"] .form-control,
+        html[data-theme="dark"] .form-select {
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            border-color: var(--line);
+        }
+
+        html[data-theme="dark"] .form-control::placeholder {
+            color: #8794a8;
+        }
+
+        html[data-theme="dark"] option {
+            background-color: var(--surface);
+            color: var(--text-main);
+        }
+
+        html[data-theme="dark"] .btn-primary {
+            background-color: #176fc0 !important;
+            border-color: #176fc0 !important;
+            color: #fff !important;
+        }
+
+        html[data-theme="dark"] .btn-primary:hover {
+            background-color: #105b9f !important;
+            border-color: #105b9f !important;
+        }
+
+        html[data-theme="dark"] .btn-secondary,
+        html[data-theme="dark"] .btn-light {
+            background-color: var(--surface-muted) !important;
+            border-color: var(--line) !important;
+            color: var(--text-main) !important;
+        }
+
+        html[data-theme="dark"] .btn-outline-danger {
+            border-color: #7d3b48;
+            color: #ff9eaa;
+        }
+
+        html[data-theme="dark"] .btn-outline-danger:hover {
+            background-color: #472630;
+            border-color: #a64f60;
+            color: #ffd4d9;
+        }
+
+        html[data-theme="dark"] .alert-info {
+            background-color: #17304b;
+            color: #b9dcff;
+        }
+
+        html[data-theme="dark"] .alert-warning {
+            background-color: #453819;
+            color: #ffe5a1;
+        }
+
+        html[data-theme="dark"] .alert-danger {
+            background-color: #472632;
+            color: #ffd1d8;
+        }
+
+        html[data-theme="dark"] .bg-warning-subtle {
+            background-color: #463a1e !important;
+            color: #ffe5a1 !important;
+        }
+
+        html[data-theme="dark"] .text-bg-light,
+        html[data-theme="dark"] .bg-light {
+            background-color: #29364a !important;
+            color: var(--text-main) !important;
+        }
+
+        html[data-theme="dark"] .text-dark,
+        html[data-theme="dark"] .text-body {
+            color: var(--text-main) !important;
+        }
+
+        html[data-theme="dark"] .list-group-item {
+            color: var(--text-main);
+            border-color: var(--line);
+        }
+
+        html[data-theme="dark"] .modal-content .btn-close {
+            filter: invert(1) grayscale(100%);
+        }
+
+        html[data-theme="dark"] .context-item {
+            color: var(--text-main);
+        }
+
+        html[data-theme="dark"] .context-item:hover {
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
         /* =========================================================
            ⚡ СТИЛИ ДЛЯ ИДЕАЛЬНОЙ ПЕЧАТИ И СОХРАНЕНИЯ В PDF ⚡
            ========================================================= */
@@ -693,6 +1080,11 @@
                     <a class="nav-pill" href="{{ url_for('login') }}">Войти</a>
                     <a class="btn btn-primary btn-sm" href="{{ url_for('register') }}">Регистрация</a>
                 {% endif %}
+                <button class="theme-toggle" type="button" id="themeToggle"
+                        aria-label="Переключить тему" title="Переключить тему">
+                    <span class="theme-toggle-icon" id="themeIcon" aria-hidden="true">🌙</span>
+                    <span id="themeLabel">Тёмная тема</span>
+                </button>
             </div>
         </nav>
     </header>
@@ -722,6 +1114,40 @@
         <button type="button" class="context-item text-danger" onclick="quickClearGrade()">Очистить оценку и комментарий</button>
     </div>
 
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const toggle = document.getElementById("themeToggle");
+            const icon = document.getElementById("themeIcon");
+            const label = document.getElementById("themeLabel");
+
+            const updateThemeButton = () => {
+                const darkMode = root.dataset.theme === "dark";
+                icon.textContent = darkMode ? "☀️" : "🌙";
+                label.textContent = darkMode ? "Светлая тема" : "Тёмная тема";
+                toggle.setAttribute(
+                    "aria-label",
+                    darkMode ? "Включить светлую тему" : "Включить тёмную тему"
+                );
+                toggle.setAttribute(
+                    "title",
+                    darkMode ? "Включить светлую тему" : "Включить тёмную тему"
+                );
+            };
+
+            updateThemeButton();
+            toggle.addEventListener("click", () => {
+                const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+                root.dataset.theme = nextTheme;
+                try {
+                    localStorage.setItem("diary-theme", nextTheme);
+                } catch (error) {
+                    // Тема действует до закрытия страницы, если хранилище недоступно.
+                }
+                updateThemeButton();
+            });
+        })();
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
