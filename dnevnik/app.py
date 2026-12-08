@@ -31,6 +31,7 @@ from openpyxl.styles import (
     Side,
 )
 from openpyxl.utils import get_column_letter
+from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import (
     check_password_hash,
@@ -424,6 +425,18 @@ def login_required(function):
         session[
             "teacher_name"
         ] = teacher.full_name
+        session["account_role"] = teacher.role
+
+        if (
+            teacher.role == "student"
+            and request.endpoint not in {
+                "index",
+                "student_portal",
+                "profile",
+                "change_password",
+            }
+        ):
+            abort(403)
 
         return function(
             *args,
@@ -943,6 +956,22 @@ def create_demo_grades(
 def initialize_database():
     db.create_all()
 
+    # Обновляем существующую SQLite-базу без потери данных.
+    teacher_columns = {
+        column["name"]
+        for column in inspect(db.engine).get_columns("teacher")
+    }
+    if "student_id" not in teacher_columns:
+        with db.engine.begin() as connection:
+            connection.exec_driver_sql(
+                "ALTER TABLE teacher ADD COLUMN student_id "
+                "INTEGER REFERENCES student(id) ON DELETE SET NULL"
+            )
+            connection.exec_driver_sql(
+                "CREATE UNIQUE INDEX IF NOT EXISTS "
+                "uq_teacher_student_id ON teacher(student_id)"
+            )
+
     # Создание классов.
     for variant, name in enumerate(
         CLASS_NAMES
@@ -1193,12 +1222,47 @@ def register():
         if role not in {
             "subject",
             "homeroom",
+            "student",
         }:
             abort(400)
 
         class_id = None
+        student_id = None
 
-        if role == "subject":
+        if role == "student":
+            class_id = request.form.get("class_id", type=int)
+            birth_date_input = request.form.get("birth_date", "").strip()
+            student = None
+            try:
+                supplied_birth_date = parse_date(birth_date_input)
+                candidates = Student.query.filter_by(
+                    class_id=class_id,
+                    full_name=full_name,
+                ).all()
+                for candidate in candidates:
+                    try:
+                        candidate_birth_date = parse_date(candidate.birth_date)
+                    except ValueError:
+                        continue
+                    if candidate_birth_date == supplied_birth_date:
+                        student = candidate
+                        break
+            except (TypeError, ValueError):
+                student = None
+
+            if student is None:
+                flash("Не удалось подтвердить ученика. Проверьте ФИО, класс и дату рождения.")
+                return redirect(url_for("register"))
+
+            if Teacher.query.filter_by(student_id=student.id).first() is not None:
+                flash("Для этого ученика аккаунт уже создан. Обратитесь к классному руководителю.")
+                return redirect(url_for("register"))
+
+            student_id = student.id
+            class_id = student.class_id
+            subject = ""
+
+        elif role == "subject":
             if (
                 subject
                 not in SUBJECT_TOPICS
@@ -1255,6 +1319,8 @@ def register():
             role=role,
 
             class_id=class_id,
+
+            student_id=student_id,
         )
 
         try:
@@ -1351,6 +1417,7 @@ def login():
             session[
                 "teacher_name"
             ] = teacher.full_name
+            session["account_role"] = teacher.role
 
             if teacher.role == "admin":
                 return redirect(
@@ -1358,6 +1425,9 @@ def login():
                         "admin_panel"
                     )
                 )
+
+            if teacher.role == "student":
+                return redirect(url_for("student_portal"))
 
             return redirect(
                 url_for("index")
@@ -1521,6 +1591,9 @@ def forgot_password():
 @login_required
 def index():
     teacher = g.teacher
+
+    if teacher.role == "student":
+        return redirect(url_for("student_portal"))
 
     if teacher.role == "admin":
         return redirect(
@@ -1829,6 +1902,66 @@ def index():
         search_query=search_query,
 
         sort_by=sort_by,
+    )
+
+
+# =========================================================
+# ЛИЧНЫЙ КАБИНЕТ УЧЕНИКА
+# =========================================================
+
+@app.route("/student")
+@login_required
+def student_portal():
+    account = g.teacher
+    if account.role != "student" or account.student_id is None:
+        abort(403)
+
+    student = db.session.get(Student, account.student_id)
+    if student is None:
+        abort(403)
+
+    lessons = sorted_lessons(
+        Lesson.query.filter_by(class_id=student.class_id).all()
+    )
+    grades = Grade.query.join(Lesson).filter(
+        Grade.student_id == student.id,
+        Lesson.class_id == student.class_id,
+    ).all()
+    grades_by_lesson = {grade.lesson_id: grade for grade in grades}
+
+    subject_values = defaultdict(list)
+    for grade in grades:
+        if grade.value in NUMERIC_GRADES:
+            subject_values[grade.lesson.subject].append(int(grade.value))
+
+    subject_stats = [
+        {
+            "name": subject,
+            "average": round(sum(values) / len(values), 2),
+            "count": len(values),
+        }
+        for subject, values in sorted(subject_values.items())
+    ]
+    numeric_values = [value for values in subject_values.values() for value in values]
+    overall_average = (
+        round(sum(numeric_values) / len(numeric_values), 2)
+        if numeric_values
+        else None
+    )
+
+    homework = [lesson for lesson in lessons if (lesson.homework or "").strip()]
+    homework.reverse()
+    recent_lessons = list(reversed(lessons[-8:]))
+
+    return render_template(
+        "student_portal.html",
+        student=student,
+        lessons=recent_lessons,
+        grades_by_lesson=grades_by_lesson,
+        subject_stats=subject_stats,
+        overall_average=overall_average,
+        homework=homework[:8],
+        grade_count=len([grade for grade in grades if grade.value]),
     )
 
 
@@ -2534,6 +2667,13 @@ def delete_student(id):
         abort(403)
 
     check_edit_token()
+
+    linked_account = Teacher.query.filter_by(
+        student_id=student.id,
+        role="student",
+    ).first()
+    if linked_account is not None:
+        db.session.delete(linked_account)
 
     db.session.delete(
         student

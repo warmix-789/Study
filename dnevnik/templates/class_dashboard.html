@@ -82,7 +82,7 @@
         📅 Расписание · {{ classroom.name }}
     </div>
 
-    <div class="table-responsive">
+    <div class="table-responsive schedule-table">
         <table class="table table-bordered align-middle mb-0">
             <thead>
                 <tr>
@@ -151,6 +151,39 @@
             </tbody>
         </table>
     </div>
+
+    <div class="schedule-mobile px-3 pb-3">
+        {% for date, items in schedule_groups %}
+            <section class="schedule-day">
+                <h3 class="schedule-date">{{ date }}</h3>
+                {% for lesson in items %}
+                    <article class="schedule-lesson">
+                        <div class="schedule-lesson-meta">
+                            <span class="schedule-number">Урок {{ lesson.lesson_number }}</span>
+                            <span class="schedule-subject">{{ lesson.subject }}</span>
+                        </div>
+                        <h4 class="schedule-topic">{{ lesson.topic }}</h4>
+                        <div class="schedule-homework">
+                            <div class="schedule-homework-label">Домашнее задание</div>
+                            <div>{{ lesson.homework or "Не задано" }}</div>
+                        </div>
+                        <div class="schedule-mobile-actions no-print">
+                            <a href="{{ url_for('edit_lesson', lesson_id=lesson.id) }}"
+                               class="btn btn-secondary btn-sm">Изменить</a>
+                            <form action="{{ url_for('delete_lesson', lesson_id=lesson.id) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Удалить этот урок? Все оценки к нему тоже будут удалены.')">
+                                <input type="hidden" name="csrf_token" value="{{ edit_token }}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Удалить</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <p class="text-muted text-center py-3 mb-0">Расписание пустое. Нажмите «+ Урок».</p>
+        {% endfor %}
+    </div>
 </div>
 
 <!-- Успеваемость -->
@@ -160,7 +193,7 @@
         <span class="text-muted small">Учеников: {{ students|length }}</span>
     </div>
 
-    <div class="table-responsive">
+    <div class="table-responsive performance-table">
         <table class="table table-bordered text-center align-middle mb-0">
             <thead>
                 <tr>
@@ -223,6 +256,46 @@
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+
+    <div class="performance-mobile px-3 pb-3">
+        {% for student in students %}
+            <article class="student-performance-card">
+                <div class="student-performance-heading">
+                    <a href="{{ url_for('student_detail', id=student.id) }}"
+                       class="student-performance-name">{{ student.full_name }}</a>
+                    <div class="student-overall">
+                        <span>Средний</span>
+                        <strong>{{ overall_avg.get(student.id, "—") }}</strong>
+                    </div>
+                </div>
+
+                <div class="subject-average-grid">
+                    {% for subject in subjects %}
+                        {% set avg = avg_matrix.get((student.id, subject)) %}
+                        <div class="subject-average">
+                            <span>{{ subject }}</span>
+                            <strong class="{% if avg is not none and avg < 3 %}text-danger{% elif avg is not none and avg >= 4.5 %}text-success{% endif %}">
+                                {{ avg if avg is not none else "—" }}
+                            </strong>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="schedule-mobile-actions no-print">
+                    <a href="{{ url_for('edit_student', id=student.id) }}"
+                       class="btn btn-secondary btn-sm">Изменить ученика</a>
+                    <form action="{{ url_for('delete_student', id=student.id) }}"
+                          method="POST"
+                          onsubmit="return confirm('Удалить ученика {{ student.full_name }}? Все его оценки тоже будут удалены.')">
+                        <input type="hidden" name="csrf_token" value="{{ edit_token }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Удалить</button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <p class="text-muted text-center py-3 mb-0">В классе пока нет учеников.</p>
+        {% endfor %}
     </div>
 </div>
 
