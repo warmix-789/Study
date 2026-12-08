@@ -442,6 +442,142 @@
             font-size: 12px;
         }
 
+        /* Адаптация для телефонов и небольших планшетов */
+        @media screen and (max-width: 767.98px) {
+            .nav-inner {
+                min-height: auto;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                padding-top: 10px;
+                padding-bottom: 10px;
+            }
+
+            .diary-brand {
+                gap: 9px;
+                font-size: 21px;
+            }
+
+            .diary-logo {
+                width: 38px;
+                height: 38px;
+            }
+
+            .nav-actions {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 6px;
+            }
+
+            .nav-pill {
+                padding: 8px 10px;
+            }
+
+            .nav-actions .nav-pill {
+                max-width: 48vw;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .page-content {
+                padding-top: 24px;
+                padding-bottom: 36px;
+            }
+
+            .card {
+                border-radius: 18px !important;
+            }
+
+            .card-header {
+                padding: 16px;
+                border-radius: 18px 18px 0 0 !important;
+            }
+
+            .card.p-4,
+            .card.p-4.p-md-5 {
+                padding: 1rem !important;
+            }
+
+            .table-responsive {
+                max-width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 14px;
+            }
+
+            .table {
+                font-size: 13px;
+            }
+
+            .table thead th {
+                padding: 10px 8px;
+            }
+
+            .table tbody td {
+                padding: 9px 8px;
+            }
+
+            .grade-btn {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px !important;
+            }
+
+            .form-control,
+            .form-select {
+                min-height: 44px;
+                font-size: 16px;
+            }
+
+            .btn {
+                min-height: 44px;
+            }
+
+            .btn-sm {
+                min-height: 38px;
+            }
+
+            .page-content form.d-flex > .btn,
+            .page-content form.d-flex > a.btn {
+                flex: 1 1 auto;
+            }
+
+            .modal-dialog {
+                margin: 0.5rem;
+            }
+
+            pre,
+            code {
+                max-width: 100%;
+                overflow-x: auto;
+            }
+        }
+
+        @media screen and (max-width: 420px) {
+            .diary-brand {
+                font-size: 19px;
+            }
+
+            .nav-actions {
+                gap: 4px;
+            }
+
+            .nav-actions .nav-pill {
+                padding: 7px 8px;
+                font-size: 12px;
+            }
+
+            .nav-actions .btn {
+                padding-right: 12px;
+                padding-left: 12px;
+            }
+
+            .card-header {
+                padding: 14px;
+            }
+        }
+
         /* =========================================================
            ⚡ СТИЛИ ДЛЯ ИДЕАЛЬНОЙ ПЕЧАТИ И СОХРАНЕНИЯ В PDF ⚡
            ========================================================= */
