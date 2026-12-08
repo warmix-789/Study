@@ -1,0 +1,677 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card p-3 mb-4 no-print">
+
+  <form
+    action="{{ url_for('index') }}"
+    method="GET"
+    class="d-flex align-items-end flex-wrap gap-3"
+  >
+
+    <div style="min-width:200px;">
+
+      <label
+        for="classSelect"
+        class="form-label"
+      >
+        Класс
+      </label>
+
+      <select
+        id="classSelect"
+        name="class_id"
+        class="form-select"
+      >
+
+        {% for item in classes %}
+
+          <option
+            value="{{ item.id }}"
+            {% if item.id == classroom.id %}
+              selected
+            {% endif %}
+          >
+            {{ item.name }}
+          </option>
+
+        {% endfor %}
+
+      </select>
+
+    </div>
+
+
+    <div style="min-width:200px;">
+
+      <label
+        for="searchInput"
+        class="form-label"
+      >
+        Поиск ученика
+      </label>
+
+      <input
+        id="searchInput"
+        type="text"
+        name="q"
+        class="form-control"
+        value="{{ search_query }}"
+        placeholder="Фамилия или имя"
+      >
+
+    </div>
+
+
+    <div>
+
+      <label
+        for="sortSelect"
+        class="form-label"
+      >
+        Сортировка
+      </label>
+
+      <select
+        id="sortSelect"
+        name="sort"
+        class="form-select"
+      >
+
+        <option
+          value="name"
+          {% if sort_by == 'name' %}
+            selected
+          {% endif %}
+        >
+          По фамилии
+        </option>
+
+        <option
+          value="avg"
+          {% if sort_by == 'avg' %}
+            selected
+          {% endif %}
+        >
+          По среднему баллу
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <button
+      type="submit"
+      class="btn btn-primary"
+    >
+      Применить
+    </button>
+
+
+    <a
+      href="{{ url_for(
+        'export_csv',
+        class_id=classroom.id
+      ) }}"
+      class="btn btn-success"
+    >
+      ⬇ Excel
+    </a>
+
+
+    <button
+      onclick="window.print()"
+      type="button"
+      class="btn btn-secondary"
+    >
+      🖨 Печать
+    </button>
+
+  </form>
+
+</div>
+
+
+<div class="mb-3">
+
+  <h3 class="fw-bold mb-1">
+    {{ teacher.subject }}
+    ·
+    {{ classroom.name }}
+  </h3>
+
+  <p class="text-muted mb-0">
+    Преподаватель:
+    {{ teacher.full_name }}
+    ·
+    Нажмите на оценку, чтобы изменить её
+  </p>
+
+</div>
+
+
+{% if search_query and not students %}
+
+  <div class="alert alert-info">
+    По запросу
+    «{{ search_query }}»
+    никого не найдено.
+  </div>
+
+{% endif %}
+
+
+<div class="card overflow-hidden">
+
+  <div class="table-responsive">
+
+    <table
+      class="table table-hover
+             align-middle text-center mb-0"
+    >
+
+      <thead>
+
+        <tr>
+
+          <th
+            class="text-start ps-4"
+            style="min-width:220px;"
+          >
+            Ученик ·
+            {{ classroom.name }}
+          </th>
+
+          {% for lesson in lessons %}
+
+            <th style="min-width:170px;">
+
+              <div
+                class="text-primary
+                       fw-bold mb-1"
+              >
+                {{ lesson.date }}
+              </div>
+
+              <div
+                class="text-muted
+                       small mb-1"
+              >
+                Урок №
+                {{ lesson.lesson_number }}
+              </div>
+
+              <div
+                class="text-muted
+                       fw-normal mb-2"
+                style="
+                  font-size:11px;
+                  max-width:160px;
+                  margin:auto;
+                "
+              >
+                {{ lesson.topic }}
+              </div>
+
+              <a
+                href="{{ url_for(
+                  'edit_homework',
+                  lesson_id=lesson.id
+                ) }}"
+                class="
+                  btn
+                  btn-sm
+                  {% if lesson.homework %}
+                    btn-secondary
+                  {% else %}
+                    btn-primary
+                  {% endif %}
+                  no-print
+                "
+                title="{{
+                  lesson.homework
+                  or
+                  'Домашнее задание не задано'
+                }}"
+              >
+
+                {% if lesson.homework %}
+                  Изменить ДЗ
+                {% else %}
+                  + ДЗ
+                {% endif %}
+
+              </a>
+
+            </th>
+
+          {% endfor %}
+
+          <th style="min-width:120px;">
+            Средний балл
+          </th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        {% for student in students %}
+
+          <tr>
+
+            <td
+              class="text-start ps-4"
+              style="min-width:220px;"
+            >
+
+              <a
+                href="{{ url_for(
+                  'student_detail',
+                  id=student.id
+                ) }}"
+                class="
+                  text-decoration-none
+                  fw-semibold
+                "
+                style="
+                  color:var(--text-main);
+                "
+              >
+                {{ student.full_name }}
+              </a>
+
+            </td>
+
+
+            {% for lesson in lessons %}
+
+              {% set grade =
+                grade_map.get(
+                  (student.id, lesson.id)
+                )
+              %}
+
+              {% set value =
+                (grade.value or '')
+                if grade
+                else ''
+              %}
+
+              {% set comment =
+                (grade.comment or '')
+                if grade
+                else ''
+              %}
+
+              <td>
+
+                <button
+                  type="button"
+                  class="
+                    grade-btn
+                    {% if value %}
+                      grade-{{ value }}
+                    {% else %}
+                      grade-empty
+                    {% endif %}
+
+                    {% if comment %}
+                      has-comment
+                    {% endif %}
+                  "
+                  data-student-id="{{ student.id }}"
+                  data-lesson-id="{{ lesson.id }}"
+                  data-student-name="{{ student.full_name }}"
+                  data-lesson-date="{{ lesson.date }}"
+                  data-lesson-number="{{ lesson.lesson_number }}"
+                  data-grade="{{ value }}"
+                  data-comment="{{ comment }}"
+                  title="{{
+                    comment
+                    or
+                    'Изменить оценку или комментарий'
+                  }}"
+                  aria-label="
+                    {{ student.full_name }},
+                    {{ lesson.date }}:
+                    {{ value or 'без оценки' }}
+                  "
+                  onclick="selectGradeCell(this)"
+                  oncontextmenu="
+                    showGradeContext(
+                      event,
+                      this
+                    )
+                  "
+                >
+                  {{ value or '+' }}
+                </button>
+
+              </td>
+
+            {% endfor %}
+
+
+            <td class="fw-bold">
+              {{
+                avg_grades.get(
+                  student.id,
+                  '—'
+                )
+              }}
+            </td>
+
+          </tr>
+
+        {% else %}
+
+          <tr>
+
+            <td
+              colspan="{{ lessons|length + 2 }}"
+              class="py-4"
+            >
+
+              {% if search_query %}
+
+                Ничего не найдено
+                по запросу
+                «{{ search_query }}».
+
+              {% else %}
+
+                В этом классе
+                пока нет учеников.
+
+              {% endif %}
+
+            </td>
+
+          </tr>
+
+        {% endfor %}
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
+
+{% if not lessons %}
+
+  <div class="alert alert-info mt-3">
+
+    В классе
+    {{ classroom.name }}
+    пока нет уроков
+    по предмету
+    «{{ teacher.subject }}».
+
+    Добавить их может
+    классный руководитель.
+
+  </div>
+
+{% endif %}
+
+
+<div
+  class="modal fade"
+  id="actionModal"
+  tabindex="-1"
+  aria-labelledby="mTitle"
+  aria-hidden="true"
+>
+
+  <div
+    class="modal-dialog
+           modal-dialog-centered"
+  >
+
+    <div class="modal-content">
+
+      <form
+        action="{{ url_for(
+          'save_grade_and_comment'
+        ) }}"
+        method="POST"
+        id="gradeForm"
+      >
+
+        <input
+          type="hidden"
+          name="csrf_token"
+          value="{{ edit_token }}"
+        >
+
+        <input
+          type="hidden"
+          name="student_id"
+          id="mStudentId"
+        >
+
+        <input
+          type="hidden"
+          name="lesson_id"
+          id="mLessonId"
+        >
+
+
+        <div class="modal-header">
+
+          <h5
+            class="modal-title"
+            id="mTitle"
+          >
+            Оценка и комментарий
+          </h5>
+
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Закрыть"
+          >
+          </button>
+
+        </div>
+
+
+        <div class="modal-body p-4">
+
+          <div class="mb-3">
+
+            <label
+              for="mGrade"
+              class="form-label"
+            >
+              Оценка
+            </label>
+
+            <select
+              class="form-select"
+              name="grade"
+              id="mGrade"
+            >
+
+              <option value="">
+                Без оценки
+              </option>
+
+              <option value="5">
+                5 — Отлично
+              </option>
+
+              <option value="4">
+                4 — Хорошо
+              </option>
+
+              <option value="3">
+                3 — Удовлетворительно
+              </option>
+
+              <option value="2">
+                2 — Неудовлетворительно
+              </option>
+
+              <option value="Н">
+                Н — Отсутствовал
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <div>
+
+            <label
+              for="mComment"
+              class="form-label"
+            >
+              Комментарий
+            </label>
+
+            <textarea
+              class="form-control"
+              name="comment"
+              id="mComment"
+              rows="4"
+              maxlength="255"
+              placeholder="Например: хороший ответ у доски."
+            ></textarea>
+
+            <div
+              class="
+                text-muted
+                small mt-2
+              "
+            >
+              Максимум 255 символов.
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Отмена
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+          >
+            Сохранить
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+  let activeGradeBtn = null;
+
+  function fillModalFromButton(btn) {
+    if (!btn) return;
+    document.getElementById("mStudentId").value = btn.dataset.studentId || "";
+    document.getElementById("mLessonId").value = btn.dataset.lessonId || "";
+    document.getElementById("mGrade").value = btn.dataset.grade || "";
+    document.getElementById("mComment").value = btn.dataset.comment || "";
+
+    const studentName = btn.dataset.studentName || "";
+    const lessonDate = btn.dataset.lessonDate || "";
+    const lessonNumber = btn.dataset.lessonNumber || "";
+    const titleEl = document.getElementById("mTitle");
+    if (titleEl && studentName) {
+      titleEl.textContent = `${studentName} · ${lessonDate} (Урок №${lessonNumber})`;
+    }
+  }
+
+  function openActionModal() {
+    hideContextMenu();
+    if (!activeGradeBtn) return;
+    fillModalFromButton(activeGradeBtn);
+    const modalEl = document.getElementById("actionModal");
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modal.show();
+  }
+
+  function selectGradeCell(btn) {
+    activeGradeBtn = btn;
+    openActionModal();
+  }
+
+  function showGradeContext(event, btn) {
+    event.preventDefault();
+    activeGradeBtn = btn;
+
+    const menu = document.getElementById("contextMenu");
+    const header = document.getElementById("ctxHeader");
+    if (!menu) {
+      openActionModal();
+      return;
+    }
+
+    if (header && btn.dataset.studentName) {
+      header.textContent = `${btn.dataset.studentName} · ${btn.dataset.lessonDate}`;
+    }
+
+    menu.style.display = "block";
+    menu.style.left = `${event.pageX}px`;
+    menu.style.top = `${event.pageY}px`;
+  }
+
+  function hideContextMenu() {
+    const menu = document.getElementById("contextMenu");
+    if (menu) {
+      menu.style.display = "none";
+    }
+  }
+
+  function quickClearGrade() {
+    hideContextMenu();
+    if (!activeGradeBtn) return;
+    fillModalFromButton(activeGradeBtn);
+    document.getElementById("mGrade").value = "";
+    document.getElementById("mComment").value = "";
+    document.getElementById("gradeForm").submit();
+  }
+
+  document.addEventListener("click", function (event) {
+    const menu = document.getElementById("contextMenu");
+    if (menu && menu.style.display === "block" && !menu.contains(event.target)) {
+      hideContextMenu();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      hideContextMenu();
+    }
+  });
+</script>
+
+{% endblock %}

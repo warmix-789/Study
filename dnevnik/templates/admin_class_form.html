@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div
+    class="mx-auto"
+    style="max-width:520px;"
+>
+
+    <a
+        href="{{ url_for('admin_panel') }}"
+        class="
+            text-decoration-none
+            d-inline-block
+            mb-3
+        "
+    >
+        ← Назад в панель администратора
+    </a>
+
+
+    <div class="card p-4 p-md-5">
+
+        <h3 class="mb-2">
+
+            {% if classroom %}
+
+                Редактирование класса
+
+            {% else %}
+
+                Добавление класса
+
+            {% endif %}
+
+        </h3>
+
+
+        <p class="text-muted mb-4">
+
+            {% if classroom %}
+
+                Текущее название:
+                {{ classroom.name }}
+
+            {% else %}
+
+                Создайте новый класс
+                в электронном журнале.
+
+            {% endif %}
+
+        </p>
+
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ edit_token }}"
+            >
+
+
+            <div class="mb-4">
+
+                <label
+                    for="className"
+                    class="form-label"
+                >
+                    Название класса
+                </label>
+
+                <input
+                    id="className"
+                    type="text"
+                    name="name"
+                    class="form-control"
+                    maxlength="30"
+                    placeholder="Например: 10-А"
+                    value="{% if classroom %}{{ classroom.name }}{% endif %}"
+                    required
+                >
+
+                <div
+                    class="
+                        text-muted
+                        small
+                        mt-2
+                    "
+                >
+                    Максимум 30 символов.
+                    Название должно быть уникальным.
+                </div>
+
+            </div>
+
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+
+                    {% if classroom %}
+
+                        Сохранить
+
+                    {% else %}
+
+                        Добавить класс
+
+                    {% endif %}
+
+                </button>
+
+                <a
+                    href="{{ url_for('admin_panel') }}"
+                    class="btn btn-secondary"
+                >
+                    Отмена
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

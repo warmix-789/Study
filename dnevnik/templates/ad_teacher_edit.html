@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div
+    class="mx-auto"
+    style="max-width:650px;"
+>
+
+    <a
+        href="{{ url_for('admin_panel') }}"
+        class="
+            text-decoration-none
+            d-inline-block
+            mb-3
+        "
+    >
+        ← Назад в панель администратора
+    </a>
+
+
+    <div class="card p-4 p-md-5">
+
+        <div class="mb-4">
+
+            <h3 class="mb-2">
+                Редактирование пользователя
+            </h3>
+
+            <p class="text-muted mb-0">
+                Изменение данных, роли
+                и прав доступа
+            </p>
+
+        </div>
+
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ edit_token }}"
+            >
+
+
+            <div class="mb-3">
+
+                <label
+                    for="fullName"
+                    class="form-label"
+                >
+                    ФИО
+                </label>
+
+                <input
+                    id="fullName"
+                    type="text"
+                    name="full_name"
+                    class="form-control"
+                    maxlength="100"
+                    value="{{ teacher_item.full_name }}"
+                    required
+                >
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label
+                    for="username"
+                    class="form-label"
+                >
+                    Логин
+                </label>
+
+                <input
+                    id="username"
+                    type="text"
+                    name="username"
+                    class="form-control"
+                    maxlength="50"
+                    value="{{ teacher_item.username }}"
+                    required
+                >
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label
+                    for="role"
+                    class="form-label"
+                >
+                    Роль пользователя
+                </label>
+
+                <select
+                    id="role"
+                    name="role"
+                    class="form-select"
+                    onchange="updateRoleFields()"
+                    required
+                >
+
+                    <option
+                        value="subject"
+                        {% if teacher_item.role == "subject" %}
+                            selected
+                        {% endif %}
+                    >
+                        Учитель-предметник
+                    </option>
+
+                    <option
+                        value="homeroom"
+                        {% if teacher_item.role == "homeroom" %}
+                            selected
+                        {% endif %}
+                    >
+                        Классный руководитель
+                    </option>
+
+                    <option
+                        value="admin"
+                        {% if teacher_item.role == "admin" %}
+                            selected
+                        {% endif %}
+                    >
+                        Администратор
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div
+                id="subjectBlock"
+                class="mb-3"
+            >
+
+                <label
+                    for="subject"
+                    class="form-label"
+                >
+                    Предмет
+                </label>
+
+                <select
+                    id="subject"
+                    name="subject"
+                    class="form-select"
+                >
+
+                    {% for subject in subjects %}
+
+                        <option
+                            value="{{ subject }}"
+                            {% if teacher_item.subject == subject %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ subject }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <div
+                    class="
+                        text-muted
+                        small
+                        mt-2
+                    "
+                >
+                    Предмет используется
+                    для определения доступного журнала.
+                </div>
+
+            </div>
+
+
+            <div
+                id="classBlock"
+                class="mb-4"
+            >
+
+                <label
+                    for="classId"
+                    class="form-label"
+                >
+                    Класс
+                </label>
+
+                <select
+                    id="classId"
+                    name="class_id"
+                    class="form-select"
+                >
+
+                    {% for classroom in classes %}
+
+                        <option
+                            value="{{ classroom.id }}"
+                            {% if teacher_item.class_id == classroom.id %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ classroom.name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <div
+                    class="
+                        text-muted
+                        small
+                        mt-2
+                    "
+                >
+                    Класс закрепляется
+                    за классным руководителем.
+                </div>
+
+            </div>
+
+
+            <div
+                id="adminMessage"
+                class="alert alert-info mb-4"
+                hidden
+            >
+                Администратор имеет доступ
+                к панели управления системой.
+                Предмет и класс ему не требуются.
+            </div>
+
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Сохранить изменения
+                </button>
+
+                <a
+                    href="{{ url_for('admin_panel') }}"
+                    class="btn btn-secondary"
+                >
+                    Отмена
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function updateRoleFields() {
+
+    const role =
+        document.getElementById(
+            "role"
+        ).value;
+
+    const subjectBlock =
+        document.getElementById(
+            "subjectBlock"
+        );
+
+    const classBlock =
+        document.getElementById(
+            "classBlock"
+        );
+
+    const subject =
+        document.getElementById(
+            "subject"
+        );
+
+    const classId =
+        document.getElementById(
+            "classId"
+        );
+
+    const adminMessage =
+        document.getElementById(
+            "adminMessage"
+        );
+
+
+    if (role === "subject") {
+
+        subjectBlock.hidden = false;
+        classBlock.hidden = true;
+
+        subject.disabled = false;
+        subject.required = true;
+
+        classId.disabled = true;
+        classId.required = false;
+
+        adminMessage.hidden = true;
+
+    } else if (role === "homeroom") {
+
+        subjectBlock.hidden = true;
+        classBlock.hidden = false;
+
+        subject.disabled = true;
+        subject.required = false;
+
+        classId.disabled = false;
+        classId.required = true;
+
+        adminMessage.hidden = true;
+
+    } else {
+
+        subjectBlock.hidden = true;
+        classBlock.hidden = true;
+
+        subject.disabled = true;
+        subject.required = false;
+
+        classId.disabled = true;
+        classId.required = false;
+
+        adminMessage.hidden = false;
+
+    }
+}
+
+
+updateRoleFields();
+
+</script>
+
+{% endblock %}

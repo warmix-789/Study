@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4 no-print">
+    <div>
+        <h3 class="fw-bold mb-1">Кабинет классного руководителя</h3>
+        <p class="text-muted mb-0">
+            {{ teacher.full_name }} · {{ classroom.name }} ·
+            Оценки выставляют учителя-предметники
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('add_lesson') }}" class="btn btn-primary">+ Урок</a>
+        <a href="{{ url_for('add_student') }}" class="btn btn-success">+ Ученик</a>
+        <button onclick="window.print()" class="btn btn-secondary">🖨 Печать</button>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row g-3 mb-4 no-print">
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-value">{{ students|length }}</div>
+            <div class="stat-label">Учеников в классе</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-value">
+                {{ stats.class_average if stats.class_average else "—" }}
+            </div>
+            <div class="stat-label">Средний балл класса</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-value text-danger">
+                {{ stats.low_avg_students|length }}
+            </div>
+            <div class="stat-label">Учеников ниже 3.0</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-value text-warning">
+                {{ stats.top_absentees|length }}
+            </div>
+            <div class="stat-label">Часто пропускают</div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомления -->
+{% if stats.low_avg_students %}
+    <div class="alert alert-warning no-print">
+        ⚠️ <strong>Низкая успеваемость (ниже 3.0):</strong>
+        {% for s in stats.low_avg_students %}
+            <a href="{{ url_for('student_detail', id=s.id) }}"
+               class="fw-semibold">{{ s.full_name }}</a>{% if not loop.last %}, {% endif %}
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if stats.top_absentees %}
+    <div class="alert alert-danger no-print">
+        🚨 <strong>Частые пропуски:</strong>
+        {% for s, count in stats.top_absentees %}
+            <a href="{{ url_for('student_detail', id=s.id) }}"
+               class="fw-semibold">{{ s.full_name }}</a>
+            ({{ count }} пропусков){% if not loop.last %}, {% endif %}
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Расписание -->
+<div class="card mb-4 overflow-hidden">
+    <div class="card-header fw-bold">
+        📅 Расписание · {{ classroom.name }}
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>№</th>
+                    <th>Предмет</th>
+                    <th>Тема и домашнее задание</th>
+                    <th class="no-print">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for date, items in schedule_groups %}
+                    {% for lesson in items %}
+                        <tr>
+                            {% if loop.first %}
+                                <td rowspan="{{ items|length }}"
+                                    class="fw-bold text-primary text-nowrap">
+                                    {{ date }}
+                                </td>
+                            {% endif %}
+
+                            <td class="text-center">{{ lesson.lesson_number }}</td>
+
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ lesson.subject }}
+                                </span>
+                            </td>
+
+                            <td style="min-width:250px;">
+                                <div class="fw-semibold">{{ lesson.topic }}</div>
+                                <div class="text-muted small mt-1"
+                                     style="white-space:pre-wrap;">
+                                    ДЗ: {{ lesson.homework or "Не задано" }}
+                                </div>
+                            </td>
+
+                            <td class="no-print">
+                                <div class="d-flex gap-2">
+                                    <a href="{{ url_for('edit_lesson', lesson_id=lesson.id) }}"
+                                       class="btn btn-secondary btn-sm">
+                                        Изменить
+                                    </a>
+
+                                    <form action="{{ url_for('delete_lesson', lesson_id=lesson.id) }}"
+                                          method="POST"
+                                          onsubmit="return confirm('Удалить этот урок? Все оценки к нему тоже будут удалены.')">
+                                        <input type="hidden" name="csrf_token"
+                                               value="{{ edit_token }}">
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                            Удалить
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            Расписание пустое. Нажмите «+ Урок».
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Успеваемость -->
+<div class="card overflow-hidden">
+    <div class="card-header d-flex justify-content-between flex-wrap gap-2">
+        <span class="fw-bold">📊 Успеваемость · {{ classroom.name }}</span>
+        <span class="text-muted small">Учеников: {{ students|length }}</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered text-center align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="text-start ps-3">Ученик</th>
+                    {% for subject in subjects %}
+                        <th>{{ subject }}</th>
+                    {% endfor %}
+                    <th class="bg-warning-subtle">Средний балл</th>
+                    <th class="no-print">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                    <tr>
+                        <td class="text-start ps-3" style="min-width:220px;">
+                            <a href="{{ url_for('student_detail', id=student.id) }}"
+                               class="text-decoration-none fw-semibold"
+                               style="color:var(--text-main);">
+                                {{ student.full_name }}
+                            </a>
+                        </td>
+
+                        {% for subject in subjects %}
+                            {% set avg = avg_matrix.get((student.id, subject)) %}
+                            <td class="{% if avg is not none and avg < 3 %}text-danger fw-bold{% elif avg is not none and avg >= 4.5 %}text-success fw-bold{% endif %}">
+                                {{ avg if avg is not none else "—" }}
+                            </td>
+                        {% endfor %}
+
+                        <td class="bg-warning-subtle fw-bold">
+                            {{ overall_avg.get(student.id, "—") }}
+                        </td>
+
+                        <td class="no-print">
+                            <div class="d-flex gap-1 justify-content-center">
+                                <a href="{{ url_for('edit_student', id=student.id) }}"
+                                   class="btn btn-secondary btn-sm">
+                                    Изменить
+                                </a>
+
+                                <form action="{{ url_for('delete_student', id=student.id) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Удалить ученика {{ student.full_name }}? Все его оценки тоже будут удалены.')">
+                                    <input type="hidden" name="csrf_token"
+                                           value="{{ edit_token }}">
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm">
+                                        Удалить
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="{{ subjects|length + 3 }}" class="py-4">
+                            В классе пока нет учеников.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

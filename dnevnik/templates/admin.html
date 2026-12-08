@@ -1,0 +1,678 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="mb-4">
+
+    <div
+        class="
+            d-flex
+            justify-content-between
+            align-items-start
+            flex-wrap
+            gap-3
+        "
+    >
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+                Панель администратора
+            </h2>
+
+            <p class="text-muted mb-0">
+                Управление электронным журналом
+            </p>
+
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a
+                href="{{ url_for('register') }}"
+                class="btn btn-primary"
+            >
+                + Преподаватель
+            </a>
+
+            <a
+                href="{{ url_for('admin_add_class') }}"
+                class="btn btn-success"
+            >
+                + Класс
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- СТАТИСТИКА -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+
+        <div class="stat-card text-center">
+
+            <div class="stat-value">
+                {{ teachers|length }}
+            </div>
+
+            <div class="stat-label">
+                Пользователей
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+
+        <div class="stat-card text-center">
+
+            <div class="stat-value">
+                {{ classrooms|length }}
+            </div>
+
+            <div class="stat-label">
+                Классов
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+
+        <div class="stat-card text-center">
+
+            <div class="stat-value">
+
+                {% set student_count =
+                    namespace(value=0)
+                %}
+
+                {% for classroom in classrooms %}
+
+                    {% set student_count.value =
+                        student_count.value
+                        + classroom.students|length
+                    %}
+
+                {% endfor %}
+
+                {{ student_count.value }}
+
+            </div>
+
+            <div class="stat-label">
+                Учеников
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+
+        <div class="stat-card text-center">
+
+            <div class="stat-value">
+
+                {% set lesson_count =
+                    namespace(value=0)
+                %}
+
+                {% for classroom in classrooms %}
+
+                    {% set lesson_count.value =
+                        lesson_count.value
+                        + classroom.lessons|length
+                    %}
+
+                {% endfor %}
+
+                {{ lesson_count.value }}
+
+            </div>
+
+            <div class="stat-label">
+                Уроков
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ПРЕПОДАВАТЕЛИ -->
+
+<div class="card overflow-hidden mb-4">
+
+    <div
+        class="
+            card-header
+            d-flex
+            justify-content-between
+            align-items-center
+        "
+    >
+
+        <div>
+
+            <div class="fw-bold">
+                👨‍🏫 Пользователи
+            </div>
+
+            <div class="text-muted small">
+                Преподаватели и администраторы
+            </div>
+
+        </div>
+
+        <a
+            href="{{ url_for('register') }}"
+            class="btn btn-primary btn-sm"
+        >
+            + Добавить
+        </a>
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table
+            class="
+                table
+                table-hover
+                align-middle
+                mb-0
+            "
+        >
+
+            <thead>
+
+                <tr>
+
+                    <th class="ps-4">
+                        ФИО
+                    </th>
+
+                    <th>
+                        Логин
+                    </th>
+
+                    <th>
+                        Роль
+                    </th>
+
+                    <th>
+                        Предмет
+                    </th>
+
+                    <th>
+                        Класс
+                    </th>
+
+                    <th class="text-end pe-4">
+                        Действия
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for item in teachers %}
+
+                    <tr>
+
+                        <td class="ps-4">
+
+                            <div class="fw-semibold">
+                                {{ item.full_name }}
+                            </div>
+
+                            {% if item.id == g.teacher.id %}
+
+                                <div
+                                    class="
+                                        text-primary
+                                        small
+                                    "
+                                >
+                                    Это вы
+                                </div>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            <code>
+                                {{ item.username }}
+                            </code>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if item.role == "admin" %}
+
+                                <span
+                                    class="
+                                        badge
+                                        bg-danger
+                                    "
+                                >
+                                    Администратор
+                                </span>
+
+                            {% elif item.role == "homeroom" %}
+
+                                <span
+                                    class="
+                                        badge
+                                        bg-success
+                                    "
+                                >
+                                    Классный руководитель
+                                </span>
+
+                            {% else %}
+
+                                <span
+                                    class="
+                                        badge
+                                        bg-primary
+                                    "
+                                >
+                                    Предметник
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if item.role == "subject" %}
+
+                                {{ item.subject }}
+
+                            {% else %}
+
+                                <span class="text-muted">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if item.classroom %}
+
+                                <span
+                                    class="
+                                        badge
+                                        bg-secondary
+                                    "
+                                >
+                                    {{ item.classroom.name }}
+                                </span>
+
+                            {% else %}
+
+                                <span class="text-muted">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td class="text-end pe-4">
+
+                            <div
+                                class="
+                                    d-flex
+                                    justify-content-end
+                                    flex-wrap
+                                    gap-2
+                                "
+                            >
+
+                                <a
+                                    href="{{ url_for(
+                                        'admin_edit_teacher',
+                                        teacher_id=item.id
+                                    ) }}"
+                                    class="
+                                        btn
+                                        btn-secondary
+                                        btn-sm
+                                    "
+                                >
+                                    Изменить
+                                </a>
+
+
+                                {% if item.id != g.teacher.id %}
+
+                                    <form
+                                        action="{{ url_for(
+                                            'admin_delete_teacher',
+                                            teacher_id=item.id
+                                        ) }}"
+                                        method="POST"
+                                        onsubmit="
+                                            return confirm(
+                                                'Удалить пользователя {{ item.full_name }}?'
+                                            );
+                                        "
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ edit_token }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="
+                                                btn
+                                                btn-danger
+                                                btn-sm
+                                            "
+                                        >
+                                            Удалить
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="6"
+                            class="text-center py-5"
+                        >
+                            Пользователей нет.
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- КЛАССЫ -->
+
+<div class="card overflow-hidden">
+
+    <div
+        class="
+            card-header
+            d-flex
+            justify-content-between
+            align-items-center
+        "
+    >
+
+        <div>
+
+            <div class="fw-bold">
+                🏫 Классы
+            </div>
+
+            <div class="text-muted small">
+                Управление классами школы
+            </div>
+
+        </div>
+
+        <a
+            href="{{ url_for('admin_add_class') }}"
+            class="btn btn-success btn-sm"
+        >
+            + Добавить класс
+        </a>
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table
+            class="
+                table
+                table-hover
+                align-middle
+                mb-0
+            "
+        >
+
+            <thead>
+
+                <tr>
+
+                    <th class="ps-4">
+                        Класс
+                    </th>
+
+                    <th class="text-center">
+                        Учеников
+                    </th>
+
+                    <th class="text-center">
+                        Уроков
+                    </th>
+
+                    <th class="text-center">
+                        Классных руководителей
+                    </th>
+
+                    <th class="text-end pe-4">
+                        Действия
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for classroom in classrooms %}
+
+                    <tr>
+
+                        <td class="ps-4">
+
+                            <div
+                                class="
+                                    fw-bold
+                                    text-primary
+                                "
+                            >
+                                {{ classroom.name }}
+                            </div>
+
+                        </td>
+
+
+                        <td class="text-center">
+
+                            <span
+                                class="
+                                    badge
+                                    bg-primary
+                                "
+                            >
+                                {{ classroom.students|length }}
+                            </span>
+
+                        </td>
+
+
+                        <td class="text-center">
+
+                            <span
+                                class="
+                                    badge
+                                    bg-secondary
+                                "
+                            >
+                                {{ classroom.lessons|length }}
+                            </span>
+
+                        </td>
+
+
+                        <td class="text-center">
+
+                            {% set homerooms =
+                                namespace(value=0)
+                            %}
+
+                            {% for teacher in classroom.teachers %}
+
+                                {% if teacher.role == "homeroom" %}
+
+                                    {% set homerooms.value =
+                                        homerooms.value + 1
+                                    %}
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                            {{ homerooms.value }}
+
+                        </td>
+
+
+                        <td class="text-end pe-4">
+
+                            <div
+                                class="
+                                    d-flex
+                                    justify-content-end
+                                    flex-wrap
+                                    gap-2
+                                "
+                            >
+
+                                <a
+                                    href="{{ url_for(
+                                        'admin_edit_class',
+                                        class_id=classroom.id
+                                    ) }}"
+                                    class="
+                                        btn
+                                        btn-secondary
+                                        btn-sm
+                                    "
+                                >
+                                    Изменить
+                                </a>
+
+
+                                <form
+                                    action="{{ url_for(
+                                        'admin_delete_class',
+                                        class_id=classroom.id
+                                    ) }}"
+                                    method="POST"
+                                    onsubmit="
+                                        return confirm(
+                                            'Удалить класс {{ classroom.name }}?'
+                                        );
+                                    "
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ edit_token }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="
+                                            btn
+                                            btn-danger
+                                            btn-sm
+                                        "
+                                    >
+                                        Удалить
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="5"
+                            class="text-center py-5"
+                        >
+                            Классов нет.
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

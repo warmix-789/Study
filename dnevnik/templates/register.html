@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card p-4 mx-auto shadow-sm" style="max-width: 500px;">
+    <h3 class="text-center mb-4">
+        Регистрация
+    </h3>
+
+    <form method="POST">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ edit_token }}"
+        >
+
+        <div class="mb-3">
+            <label for="fullName" class="form-label">
+                ФИО
+            </label>
+
+            <input
+                id="fullName"
+                type="text"
+                name="full_name"
+                class="form-control"
+                maxlength="100"
+                placeholder="Петров Аркадий Семёнович"
+                autocomplete="name"
+                required
+            >
+        </div>
+
+        <fieldset class="mb-3">
+            <legend class="fs-6 fw-semibold">
+                Выберите роль
+            </legend>
+
+            <div class="form-check mb-2">
+                <input
+                    class="form-check-input"
+                    type="radio"
+                    name="role"
+                    id="roleSubject"
+                    value="subject"
+                    checked
+                    onchange="toggleRoleFields()"
+                >
+
+                <label
+                    class="form-check-label"
+                    for="roleSubject"
+                >
+                    Учитель-предметник
+                </label>
+            </div>
+
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="radio"
+                    name="role"
+                    id="roleHomeroom"
+                    value="homeroom"
+                    onchange="toggleRoleFields()"
+                >
+
+                <label
+                    class="form-check-label"
+                    for="roleHomeroom"
+                >
+                    Классный руководитель
+                </label>
+            </div>
+        </fieldset>
+
+        <div class="mb-3" id="subjectBlock">
+            <label for="subjectSelect" class="form-label">
+                Ваш предмет
+            </label>
+
+            <select
+                id="subjectSelect"
+                name="subject"
+                class="form-select"
+                required
+            >
+                {% for subject in subject_list %}
+                    <option value="{{ subject }}">
+                        {{ subject }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <div class="text-muted small mt-2">
+                После входа можно выбирать разные классы.
+                Оценки и домашние задания доступны
+                только по вашему предмету.
+            </div>
+        </div>
+
+        <div class="mb-3" id="classBlock" hidden>
+            <label for="classSelect" class="form-label">
+                Ваш класс
+            </label>
+
+            <select
+                id="classSelect"
+                name="class_id"
+                class="form-select"
+                disabled
+            >
+                {% for classroom in classes %}
+                    <option value="{{ classroom.id }}">
+                        {{ classroom.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <div class="text-muted small mt-2">
+                Вы сможете редактировать расписание
+                и добавлять учеников только в этот класс.
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="username" class="form-label">
+                Логин
+            </label>
+
+            <input
+                id="username"
+                type="text"
+                name="username"
+                class="form-control"
+                maxlength="50"
+                autocomplete="username"
+                required
+            >
+        </div>
+
+        <div class="mb-4">
+            <label for="password" class="form-label">
+                Пароль
+            </label>
+
+            <input
+                id="password"
+                type="password"
+                name="password"
+                class="form-control"
+                minlength="8"
+                maxlength="256"
+                autocomplete="new-password"
+                required
+            >
+
+            <div class="text-muted small mt-2">
+                Не меньше 8 символов.
+            </div>
+        </div>
+
+        <button
+            type="submit"
+            class="btn btn-success w-100 mb-3"
+        >
+            Зарегистрироваться
+        </button>
+
+        <div class="text-center">
+            <a href="{{ url_for('login') }}">
+                Уже есть аккаунт? Войти
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+    function toggleRoleFields() {
+        const isHomeroom =
+            document.getElementById("roleHomeroom").checked;
+
+        const subjectSelect =
+            document.getElementById("subjectSelect");
+
+        const classSelect =
+            document.getElementById("classSelect");
+
+        document.getElementById("subjectBlock").hidden =
+            isHomeroom;
+
+        document.getElementById("classBlock").hidden =
+            !isHomeroom;
+
+        subjectSelect.disabled = isHomeroom;
+        subjectSelect.required = !isHomeroom;
+
+        classSelect.disabled = !isHomeroom;
+        classSelect.required = isHomeroom;
+    }
+
+    toggleRoleFields();
+</script>
+
+{% endblock %}

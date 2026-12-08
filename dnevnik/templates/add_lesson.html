@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="mx-auto" style="max-width: 650px;">
+    <a
+        href="{{ url_for('index', class_id=classroom.id) }}"
+        class="text-decoration-none d-inline-block mb-3"
+    >
+        ← Назад к расписанию
+    </a>
+
+    <div class="card p-4 p-md-5">
+        <h3 class="mb-2">
+            {{ "Редактировать урок" if lesson else "Добавить урок" }}
+        </h3>
+
+        <p class="text-muted mb-4">
+            Класс: {{ classroom.name }}
+        </p>
+
+        <form method="POST">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ edit_token }}"
+            >
+
+            <div class="row">
+                <div class="col-sm-8 mb-3">
+                    <label for="date" class="form-label">
+                        Дата
+                    </label>
+
+                    <input
+                        id="date"
+                        type="date"
+                        name="date"
+                        class="form-control"
+                        value="{{ form.date }}"
+                        required
+                    >
+                </div>
+
+                <div class="col-sm-4 mb-3">
+                    <label for="lessonNumber" class="form-label">
+                        Номер урока
+                    </label>
+
+                    <input
+                        id="lessonNumber"
+                        type="number"
+                        name="lesson_number"
+                        class="form-control"
+                        min="1"
+                        max="12"
+                        value="{{ form.lesson_number }}"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="subject" class="form-label">
+                    Предмет
+                </label>
+
+                <select
+                    id="subject"
+                    name="subject"
+                    class="form-select"
+                    required
+                >
+                    {% for subject in subjects %}
+                        <option
+                            value="{{ subject }}"
+                            {% if form.subject == subject %}selected{% endif %}
+                        >
+                            {{ subject }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="topic" class="form-label">
+                    Тема урока
+                </label>
+
+                <input
+                    id="topic"
+                    type="text"
+                    name="topic"
+                    class="form-control"
+                    maxlength="150"
+                    value="{{ form.topic }}"
+                    placeholder="Например: Квадратные уравнения"
+                    required
+                >
+            </div>
+
+            <div class="mb-4">
+                <label for="homework" class="form-label">
+                    Домашнее задание
+                </label>
+
+                <textarea
+                    id="homework"
+                    name="homework"
+                    class="form-control"
+                    rows="5"
+                    maxlength="5000"
+                    placeholder="Можно оставить пустым"
+                >{{ form.homework }}</textarea>
+            </div>
+
+            {% if lesson %}
+                <div class="alert alert-info">
+                    Если у урока уже есть оценки или комментарии,
+                    изменить его предмет нельзя.
+                    Дату, номер, тему и домашнее задание менять можно.
+                </div>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">
+                    {{ "Сохранить изменения" if lesson else "Добавить урок" }}
+                </button>
+
+                <a
+                    href="{{ url_for('index', class_id=classroom.id) }}"
+                    class="btn btn-secondary"
+                >
+                    Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

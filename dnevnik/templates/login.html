@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card p-4 p-md-5 mx-auto"
+     style="max-width: 430px;">
+
+    <div class="text-center mb-4">
+
+        <div style="
+            width:64px;
+            height:64px;
+            margin:0 auto 18px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:20px;
+            background:linear-gradient(
+                145deg,
+                #58afff,
+                #0071e3
+            );
+            color:white;
+            font-size:30px;
+        ">
+            📖
+        </div>
+
+        <h3 class="mb-2">
+            Добро пожаловать
+        </h3>
+
+        <p class="text-muted mb-0">
+            Войдите в электронный журнал
+        </p>
+
+    </div>
+
+    <form method="POST">
+
+        <div class="mb-3">
+
+            <label for="username"
+                   class="form-label">
+                Логин
+            </label>
+
+            <input
+                id="username"
+                type="text"
+                name="username"
+                class="form-control"
+                placeholder="Введите логин"
+                autocomplete="username"
+                maxlength="50"
+                required
+            >
+
+        </div>
+
+        <div class="mb-4">
+
+            <label for="password"
+                   class="form-label">
+                Пароль
+            </label>
+
+            <input
+                id="password"
+                type="password"
+                name="password"
+                class="form-control"
+                placeholder="Введите пароль"
+                autocomplete="current-password"
+                maxlength="256"
+                required
+            >
+
+        </div>
+
+        <button
+            type="submit"
+            class="btn btn-primary w-100 mb-3"
+        >
+            Войти
+        </button>
+
+        <div class="text-center mb-2">
+
+            <a
+                href="{{ url_for('forgot_password') }}"
+                class="text-decoration-none"
+            >
+                Забыли пароль?
+            </a>
+
+        </div>
+
+        <div class="text-center text-muted">
+
+            Нет аккаунта?
+
+            <a
+                href="{{ url_for('register') }}"
+                class="text-decoration-none fw-semibold"
+            >
+                Зарегистрироваться
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
