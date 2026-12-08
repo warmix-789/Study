@@ -56,6 +56,12 @@
                     Классный руководитель
                 </span>
 
+            {% elif teacher.role == "student" %}
+
+                <span class="badge bg-info text-dark">
+                    Ученик
+                </span>
+
             {% else %}
 
                 <span class="badge bg-primary">
@@ -112,7 +118,11 @@
                 href="{{ url_for('index') }}"
                 class="btn btn-primary"
             >
-                Вернуться в журнал
+                {% if teacher.role == "student" %}
+                    Вернуться в дневник
+                {% else %}
+                    Вернуться в журнал
+                {% endif %}
             </a>
 
         {% endif %}

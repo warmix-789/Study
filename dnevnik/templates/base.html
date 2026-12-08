@@ -545,8 +545,13 @@
 
             <div class="nav-actions">
                 {% if session.get('teacher_id') %}
-                    <a class="nav-pill {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Журнал</a>
-                    <a class="nav-pill {% if request.endpoint == 'profile' %}active{% endif %}" href="{{ url_for('profile') }}">{{ session.get('teacher_name') or 'Мой профиль' }}</a>
+                    {% if session.get('account_role') == 'student' %}
+                        <a class="nav-pill {% if request.endpoint == 'student_portal' %}active{% endif %}" href="{{ url_for('student_portal') }}">Мой дневник</a>
+                        <a class="nav-pill {% if request.endpoint == 'profile' %}active{% endif %}" href="{{ url_for('profile') }}">{{ session.get('teacher_name') or 'Мой профиль' }}</a>
+                    {% else %}
+                        <a class="nav-pill {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Журнал</a>
+                        <a class="nav-pill {% if request.endpoint == 'profile' %}active{% endif %}" href="{{ url_for('profile') }}">{{ session.get('teacher_name') or 'Мой профиль' }}</a>
+                    {% endif %}
                     <a class="btn btn-outline-danger btn-sm" href="{{ url_for('logout') }}">Выйти</a>
                 {% else %}
                     <a class="nav-pill" href="{{ url_for('login') }}">Войти</a>
@@ -569,7 +574,7 @@
     </main>
 
     <footer class="diary-footer">
-        Дневничок · Электронный журнал учителя
+        Дневничок · Электронный журнал
     </footer>
 
     <div id="contextMenu" aria-label="Действия с оценкой">
