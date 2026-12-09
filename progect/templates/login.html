@@ -3,42 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#101827">
+    <meta name="theme-color" content="#f3f6fb">
     <title>Вход — График работы</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <style>
-        :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        :root {
+            color-scheme: light;
+            --page-bg: #f3f6fb;
+            --surface: rgba(255,255,255,.92);
+            --text: #17243a;
+            --muted: #66758b;
+            --line: #e2e8f1;
+            --field: #f8faff;
+            --accent: #3978e8;
+            --accent-hover: #2866d4;
+            --focus: rgba(57,120,232,.18);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --page-bg: #111827;
+            --surface: rgba(25,36,54,.96);
+            --text: #f0f4fb;
+            --muted: #aab7ca;
+            --line: #344258;
+            --field: #172337;
+            --accent: #72a5ff;
+            --accent-hover: #8cb6ff;
+            --focus: rgba(114,165,255,.2);
+        }
         * { box-sizing: border-box; }
-        body { min-height: 100vh; min-height: 100svh; min-height: 100dvh; margin: 0; display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); color: #f6f8fc; background: radial-gradient(ellipse at 14% 10%, #263e68 0, transparent 40%), radial-gradient(ellipse at 90% 92%, #153e4d 0, transparent 36%), #101827; }
-        .login-card { width: min(100%, 430px); margin: auto; padding: clamp(24px, 7vw, 40px); border: 1px solid rgba(255,255,255,.12); border-radius: 28px; background: rgba(21,30,46,.86); box-shadow: 0 24px 80px rgba(0,0,0,.34); backdrop-filter: blur(22px); }
-        .brand-mark { width: 54px; height: 54px; display: grid; place-items: center; margin-bottom: 22px; border-radius: 18px; background: linear-gradient(145deg, #68a6ff, #3974df); box-shadow: 0 10px 28px rgba(56,126,232,.3); font-size: 25px; }
-        h1 { margin: 0; font-size: clamp(1.65rem, 6vw, 2rem); letter-spacing: -.04em; }
-        .subtitle { margin: 8px 0 26px; color: #aab5c8; font-size: .95rem; line-height: 1.45; }
+        body {
+            min-height: 100vh; min-height: 100svh; min-height: 100dvh;
+            margin: 0; display: grid; place-items: center;
+            padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+            color: var(--text);
+            background: radial-gradient(ellipse at 14% 8%, rgba(88,143,237,.13), transparent 38%), var(--page-bg);
+            transition: background-color .2s ease, color .2s ease;
+        }
+        .auth-card {
+            width: min(100%, 440px); margin: auto; padding: clamp(26px, 7vw, 42px);
+            border: 1px solid var(--line); border-radius: 26px; background: var(--surface);
+            box-shadow: 0 18px 55px rgba(24,45,79,.09); backdrop-filter: blur(16px);
+        }
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+        .brand-mark {
+            width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center;
+            border-radius: 15px; color: #fff; background: linear-gradient(145deg, #5e9bfa, #3470dc);
+            box-shadow: 0 8px 20px rgba(57,120,232,.22);
+        }
+        .brand-mark svg { width: 23px; height: 23px; }
+        .brand-name { margin: 0; font-size: .98rem; font-weight: 750; letter-spacing: -.02em; }
+        .brand-caption { margin: 2px 0 0; color: var(--muted); font-size: .78rem; }
+        h1 { margin: 0; font-size: clamp(1.65rem, 6vw, 2rem); letter-spacing: -.045em; }
+        .subtitle { margin: 8px 0 26px; color: var(--muted); font-size: .95rem; line-height: 1.5; }
         .field { margin-bottom: 17px; }
-        label { display: block; margin-bottom: 8px; color: #d4dceb; font-size: .88rem; font-weight: 600; }
-        input { width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid #354258; border-radius: 14px; outline: 0; background: #182338; color: #fff; font: inherit; font-size: 16px; }
+        label { display: block; margin-bottom: 8px; color: var(--text); font-size: .88rem; font-weight: 650; }
+        input {
+            width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid var(--line);
+            border-radius: 13px; outline: 0; background: var(--field); color: var(--text);
+            font: inherit; font-size: 16px; transition: border-color .16s ease, box-shadow .16s ease;
+        }
         input::placeholder { color: #8793a6; }
-        input:focus { border-color: #72a9ff; box-shadow: 0 0 0 4px rgba(83,147,255,.17); }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--focus); }
         .password-wrap { position: relative; }
         .password-wrap input { padding-right: 56px; }
-        .show-password { position: absolute; top: 4px; right: 4px; width: 44px; height: 42px; border: 0; border-radius: 11px; background: transparent; color: #c9d5e8; font-size: 18px; cursor: pointer; }
-        .show-password:focus-visible, button:focus-visible { outline: 3px solid #72a9ff; outline-offset: 2px; }
-        .submit { width: 100%; min-height: 50px; margin-top: 6px; border: 0; border-radius: 15px; background: linear-gradient(135deg, #438ef2, #3270df); color: #fff; font: inherit; font-weight: 700; font-size: 1rem; box-shadow: 0 10px 26px rgba(45,112,225,.22); cursor: pointer; transition: transform .15s ease, filter .15s ease; }
-        .submit:hover { filter: brightness(1.08); }
+        .show-password {
+            position: absolute; top: 4px; right: 4px; width: 44px; height: 42px; border: 0;
+            border-radius: 10px; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer;
+        }
+        button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+        .submit {
+            width: 100%; min-height: 50px; margin-top: 6px; border: 0; border-radius: 14px;
+            background: var(--accent); color: #fff; font: inherit; font-weight: 700; font-size: 1rem;
+            box-shadow: 0 8px 20px rgba(57,120,232,.2); cursor: pointer;
+            transition: transform .15s ease, background-color .15s ease;
+        }
+        .submit:hover { background: var(--accent-hover); }
         .submit:active { transform: scale(.985); }
-        .error { margin: 0 0 18px; padding: 12px 14px; border: 1px solid rgba(255,114,114,.35); border-radius: 14px; background: rgba(114,31,46,.24); color: #ffb4b4; font-size: .9rem; }
-        .help { margin: 20px 0 0; color: #9eabc0; text-align: center; font-size: .82rem; line-height: 1.5; }
-        @media (max-width: 360px) { body { padding-inline: 12px; } .login-card { padding: 22px 18px; border-radius: 23px; } }
+        .error { margin: 0 0 18px; padding: 12px 14px; border: 1px solid #f2c6c6; border-radius: 13px; background: #fff3f2; color: #9f2727; font-size: .9rem; }
+        :root[data-theme="dark"] .error { border-color: #703d49; background: #3a2530; color: #ffc2c5; }
+        .help { margin: 20px 0 0; color: var(--muted); text-align: center; font-size: .84rem; line-height: 1.55; }
+        @media (max-width: 360px) { .auth-card { padding: 24px 20px; border-radius: 22px; } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
     </style>
+    <script>
+        try {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+        } catch (_) {}
+    </script>
 </head>
 <body>
-    <main class="login-card">
-        <div class="brand-mark" aria-hidden="true">📅</div>
+    <main class="auth-card">
+        <div class="brand" aria-label="График работы">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 3.5v3M16.5 3.5v3M4 9.5h16M8 13h3M8 16.5h3M14 13h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <div><p class="brand-name">График работы</p><p class="brand-caption">Управление сменами команды</p></div>
+        </div>
         <h1>С возвращением</h1>
-        <p class="subtitle">Войдите, чтобы открыть рабочий график и свои смены.</p>
+        <p class="subtitle">Войдите, чтобы посмотреть график и свои смены.</p>
 
         {% if error %}
         <div class="error" role="alert">{{ error }}</div>
