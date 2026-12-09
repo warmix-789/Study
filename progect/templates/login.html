@@ -86,6 +86,10 @@
         .error { margin: 0 0 18px; padding: 12px 14px; border: 1px solid #f2c6c6; border-radius: 13px; background: #fff3f2; color: #9f2727; font-size: .9rem; }
         :root[data-theme="dark"] .error { border-color: #703d49; background: #3a2530; color: #ffc2c5; }
         .help { margin: 20px 0 0; color: var(--muted); text-align: center; font-size: .84rem; line-height: 1.55; }
+        .demo-note { display: flex; flex-direction: column; gap: 3px; margin: -8px 0 19px; padding: 11px 13px; border: 1px solid #cfe0fb; border-radius: 12px; background: #edf4ff; color: #36547e; font-size: .82rem; line-height: 1.4; }
+        .demo-note strong { color: #244879; }
+        :root[data-theme="dark"] .demo-note { border-color: #385580; background: #1b2b43; color: #c6d9fa; }
+        :root[data-theme="dark"] .demo-note strong { color: #e5efff; }
         @media (max-width: 360px) { .auth-card { padding: 24px 20px; border-radius: 22px; } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
     </style>
@@ -106,6 +110,9 @@
         </div>
         <h1>С возвращением</h1>
         <p class="subtitle">Войдите, чтобы посмотреть график и свои смены.</p>
+        {% if demo_mode %}
+        <div class="demo-note" role="note"><strong>Демонстрационный доступ</strong><span>Введите выданный логин и пароль. В базе только вымышленные данные.</span></div>
+        {% endif %}
 
         {% if error %}
         <div class="error" role="alert">{{ error }}</div>

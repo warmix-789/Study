@@ -10,10 +10,10 @@
     <link rel="manifest" href="/manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2907/2907253.png">
+    <link rel="apple-touch-icon" href="/static/app-icon.svg">
     
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+    <script src="/static/vendor/bootstrap.bundle.min.js" defer></script>
     <script>
         try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (_) {}
     </script>
@@ -266,6 +266,24 @@
             .period-navigation .today-button { flex: 1; }
             .schedule-legend { font-size: .72rem; }
         }
+        .demo-mode-banner { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid #cfe0fb; border-radius: 14px; background: #edf4ff; color: #284d82; font-size: .86rem; }
+        .demo-mode-banner strong { margin-right: 4px; }
+        .demo-status-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #3978e8; box-shadow: 0 0 0 4px rgba(57,120,232,.12); }
+        .welcome-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid #cfe0fb; border-radius: 18px; background: linear-gradient(110deg,#f0f6ff,#fff); box-shadow: 0 10px 28px rgba(42,99,184,.08); animation: welcome-in .48s cubic-bezier(.2,.75,.25,1) both; }
+        .welcome-check { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 50%; background: #3978e8; color: #fff; font-size: 1.3rem; font-weight: 800; animation: check-pop .42s .08s cubic-bezier(.2,.8,.2,1.2) both; }
+        .welcome-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .welcome-copy strong { color: #17243a; font-size: 1rem; }
+        .welcome-copy span { color: #66758b; font-size: .86rem; line-height: 1.4; }
+        .welcome-dismiss { width: 36px; height: 36px; flex: 0 0 36px; margin-left: auto; border: 0; border-radius: 10px; background: transparent; color: #66758b; font-size: 1.5rem; line-height: 1; }
+        .welcome-dismiss:hover { background: rgba(57,120,232,.09); }
+        @keyframes welcome-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes check-pop { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
+        .dark-theme .demo-mode-banner { border-color: #385580; background: #1b2b43; color: #c6d9fa; }
+        .dark-theme .welcome-card { border-color: #385580; background: linear-gradient(110deg,#1b2b43,#192436); }
+        .dark-theme .welcome-copy strong { color: #f0f4fb; }
+        .dark-theme .welcome-copy span, .dark-theme .welcome-dismiss { color: #aab7ca; }
+        @media (max-width: 560px) { .welcome-card { gap: 11px; padding: 13px; } .welcome-copy span { font-size: .8rem; } }
+        @media (prefers-reduced-motion: reduce) { .welcome-card, .welcome-check { animation: none !important; } }
     </style>
 </head>
 <body class="fade-in" id="page-top">
@@ -296,7 +314,7 @@
                             {% for notif in unread_notifs %}
                                 <li><span class="dropdown-item small text-wrap border-bottom pb-2 mb-2">{{ notif.message }}</span></li>
                             {% endfor %}
-                            <li><a href="/read-notifications" class="dropdown-item text-center text-primary small fw-bold">Прочитано</a></li>
+                            <li><form action="/read-notifications" method="post" class="m-0"><button type="submit" class="dropdown-item text-center text-primary small fw-bold">Отметить прочитанными</button></form></li>
                         {% endif %}
                     </ul>
                 </div>
@@ -307,6 +325,22 @@
             </div>
         </div>
 
+        {% if demo_mode %}
+        <div class="demo-mode-banner mb-3" role="status"><span class="demo-status-dot"></span><div><strong>Демо-режим</strong><span> Все данные вымышлены и не связаны с рабочей базой.</span></div></div>
+        {% endif %}
+        {% if welcome %}
+        <section class="welcome-card mb-3" role="status" id="welcomeCard">
+            <span class="welcome-check" aria-hidden="true">✓</span>
+            <div class="welcome-copy"><strong>Добро пожаловать, {{ current_user.name }}!</strong><span>{% if demo_mode %}Открыта демонстрационная версия — здесь можно безопасно посмотреть работу графика.{% else %}Вы вошли в систему. Ваш график и заявки доступны ниже.{% endif %}</span></div>
+            <button type="button" class="welcome-dismiss" aria-label="Закрыть приветствие" data-dismiss-welcome>×</button>
+        </section>
+        {% endif %}
+        {% if created_username %}
+        <div class="alert alert-success apple-card mb-3" role="status">Профиль создан. Логин сотрудника: <strong>{{ created_username }}</strong>. Передайте ему заданный пароль безопасным способом.</div>
+        {% endif %}
+        {% if notice_text %}
+        <div class="alert alert-success apple-card mb-3" role="status">{{ notice_text }}</div>
+        {% endif %}
         {% if imported_count %}
         <div class="alert alert-success apple-card border-success mb-4" role="status">
             Импорт завершён: загружено сотрудников — <b>{{ imported_count }}</b>. Часы на графике отображаются по данным Excel.
@@ -370,7 +404,7 @@
                 <!-- Секретная кнопка доступов -->
                 <button type="button" class="btn btn-warning apple-btn px-3 text-dark fw-bold w-100 w-md-auto mb-2 mb-md-0" data-bs-toggle="modal" data-bs-target="#accessModal">🔑 Доступы</button>
                 {% endif %}
-                <button type="button" class="btn btn-outline-secondary apple-btn px-3" data-bs-toggle="modal" data-bs-target="#importExcelModal">📥 Импорт</button>
+                {% if demo_mode %}<button type="button" class="btn btn-outline-secondary apple-btn px-3" disabled title="Импорт отключён, чтобы не загружать реальные данные в демо">📥 Импорт · демо</button>{% else %}<button type="button" class="btn btn-outline-secondary apple-btn px-3" data-bs-toggle="modal" data-bs-target="#importExcelModal">📥 Импорт</button>{% endif %}
                 <a href="/export-excel" class="btn btn-success apple-btn px-3">📊 Экспорт</a>
                 {% if has_excel_schedule %}<a href="/schedule-excel" class="btn btn-outline-primary apple-btn px-3">📑 Вид Excel</a>{% endif %}
                 {% if current_user.role == 'Админ' %}
@@ -393,9 +427,9 @@
         </div>
         {% endif %}
 
-        <section class="apple-card schedule-toolbar mb-3" data-schedule-period data-day-count="{{ days|length }}" data-day-labels="{{ days|join('|') }}" data-today-index="2" aria-label="Период отображения графика">
+        <section class="apple-card schedule-toolbar mb-3" data-schedule-period data-day-count="{{ days|length }}" data-day-labels="{{ days|join('|') }}" data-today-index="{{ today_index }}" aria-label="Период отображения графика">
             <div class="period-summary">
-                <span class="period-eyebrow">Расписание · Ноябрь</span>
+                <span class="period-eyebrow">Расписание · {{ month_label }}</span>
                 <strong class="period-range" id="periodRange" aria-live="polite">Загрузка периода…</strong>
                 <span class="period-hint" id="periodHint">Неделя вокруг выбранной даты</span>
             </div>
@@ -425,7 +459,7 @@
                 <thead>
                     <tr>
                         <th class="ps-4 py-3" style="width: 280px;">Сотрудник & Аналитика</th>
-                        <th class="py-3">Расписание (Ноябрь)</th>
+                        <th class="py-3">Расписание · {{ month_label }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -507,7 +541,7 @@
 
     {% if current_user.role in ['Админ', 'Менеджер'] %}
     <nav class="mobile-actionbar" aria-label="Быстрые действия">
-        <button type="button" data-bs-toggle="modal" data-bs-target="#importExcelModal"><span aria-hidden="true">📥</span> Импорт</button>
+        {% if demo_mode %}<button type="button" disabled aria-label="Импорт отключён в демо">Демо</button>{% else %}<button type="button" data-bs-toggle="modal" data-bs-target="#importExcelModal"><span aria-hidden="true">📥</span> Импорт</button>{% endif %}
         {% if has_excel_schedule %}<a href="/schedule-excel"><span aria-hidden="true">📑</span> Excel</a>{% else %}<a href="#importExcelModal" data-bs-toggle="modal"><span aria-hidden="true">📑</span> Excel</a>{% endif %}
         <a href="#page-top"><span aria-hidden="true">↑</span> Наверх</a>
     </nav>
@@ -536,7 +570,7 @@
                         <hr class="my-4">
                         <div class="mb-4">
                             <label class="form-label text-secondary small fw-semibold">Новый пароль (оставьте пустым, если не хотите менять)</label>
-                            <input type="password" name="new_password" class="form-control rounded-4 px-3 py-2" placeholder="••••••••">
+                            <input type="password" name="new_password" class="form-control rounded-4 px-3 py-2" placeholder="Минимум 12 символов" minlength="12" autocomplete="new-password">
                         </div>
                         <button type="submit" class="btn btn-dark w-100 apple-btn py-2 fs-6">Сохранить изменения</button>
                     </form>
@@ -606,13 +640,17 @@
                             <label class="form-label text-secondary small fw-semibold">ФИО сотрудника *</label>
                             <input type="text" name="name" class="form-control rounded-4 px-3 py-2" required>
                         </div>
-                        <div class="mb-4">
-                            <label class="form-label text-secondary small fw-semibold">Должность / Роль</label>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary small fw-semibold">Должность</label>
                             <select name="role" class="form-select rounded-4 px-3 py-2">
                                 <option value="Сотрудник">Сотрудник</option>
                                 <option value="Менеджер">Менеджер</option>
-                                <option value="Админ">Админ</option>
                             </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-secondary small fw-semibold">Временный пароль</label>
+                            <input type="password" name="password" class="form-control rounded-4 px-3 py-2" minlength="12" autocomplete="new-password" required>
+                            <div class="form-text">Не короче 12 символов. Передайте сотруднику лично.</div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100 apple-btn py-2 fs-6">Создать профиль</button>
                     </form>
@@ -632,12 +670,16 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
+                    {% if demo_mode %}
+                    <div class="alert alert-info rounded-4 mb-0">В демо-режиме импорт отключён, чтобы случайно не загрузить рабочие данные. Показываются только подготовленные вымышленные записи.</div>
+                    {% else %}
                     <form action="/import-excel" method="post" enctype="multipart/form-data">
                         <div class="mb-4">
                             <input class="form-control rounded-4 px-3 py-2" type="file" name="file" accept=".xlsx" required>
                         </div>
                         <button type="submit" class="btn btn-success w-100 apple-btn py-2 fs-6">Загрузить и обновить базу</button>
                     </form>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -655,7 +697,7 @@
                 </div>
                 <div class="modal-body">
                     <div class="alert alert-light small rounded-4 border mb-4">
-                        Здесь находятся логины всех сотрудников. Пароль по умолчанию для всех новых аккаунтов: <b>1234</b>. Если сотрудник забыл свой пароль, нажмите "Сбросить".
+                        Логин указан для каждого сотрудника. Для сброса задайте новый уникальный пароль — приложение не использует общий пароль по умолчанию.
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle small text-dark">
@@ -672,8 +714,9 @@
                                     <td class="fw-bold">{{ emp.name }}</td>
                                     <td><code class="fs-6 px-2 py-1 bg-light rounded text-dark">{{ emp.username }}</code></td>
                                     <td class="text-end">
-                                        <form action="/reset-password/{{ emp.id }}" method="post" class="m-0">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger apple-btn" onclick="return confirm('Сбросить пароль сотрудника {{ emp.name }} на 1234?');">Сбросить пароль</button>
+                                        <form action="/reset-password/{{ emp.id }}" method="post" class="m-0 d-flex flex-wrap justify-content-end gap-2">
+                                            <input type="password" name="new_password" class="form-control form-control-sm" minlength="12" autocomplete="new-password" placeholder="Новый пароль" aria-label="Новый пароль для {{ emp.name }}" required style="max-width: 180px;">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger apple-btn">Задать пароль</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -704,6 +747,16 @@
             themeToggle.addEventListener('click', () => {
                 setTheme(body.classList.contains('dark-theme') ? 'light' : 'dark');
             });
+        }
+
+        document.querySelector('[data-dismiss-welcome]')?.addEventListener('click', () => {
+            document.getElementById('welcomeCard')?.remove();
+        });
+        const transientQuery = new URLSearchParams(window.location.search);
+        ['welcome', 'created', 'notice', 'imported'].forEach((key) => transientQuery.delete(key));
+        if (transientQuery.toString() !== window.location.search.replace(/^\?/, '')) {
+            const suffix = transientQuery.toString();
+            window.history.replaceState({}, '', window.location.pathname + (suffix ? `?${suffix}` : '') + window.location.hash);
         }
 
         const periodControl = document.querySelector('[data-schedule-period]');

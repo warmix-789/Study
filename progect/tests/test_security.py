@@ -1,0 +1,45 @@
+import hashlib
+import os
+import unittest
+from unittest.mock import patch
+
+from security import (
+    create_session_token,
+    hash_password,
+    needs_password_rehash,
+    read_session_token,
+    verify_password,
+)
+
+
+class PasswordSecurityTests(unittest.TestCase):
+    def test_salted_hash_verifies_without_storing_plaintext(self):
+        stored = hash_password("correct horse battery staple")
+        self.assertNotEqual(stored, "correct horse battery staple")
+        self.assertTrue(verify_password("correct horse battery staple", stored))
+        self.assertFalse(verify_password("wrong password", stored))
+        self.assertFalse(needs_password_rehash(stored))
+
+    def test_legacy_hash_is_verified_and_marked_for_upgrade(self):
+        legacy = hashlib.sha256(b"legacy-demo-password").hexdigest()
+        self.assertTrue(verify_password("legacy-demo-password", legacy))
+        self.assertTrue(needs_password_rehash(legacy))
+
+
+class SignedSessionTests(unittest.TestCase):
+    def test_signed_session_is_valid_and_tampering_is_rejected(self):
+        with patch.dict(os.environ, {"APP_SECRET_KEY": "test-secret-key-for-unit-tests-32-bytes-minimum"}):
+            token = create_session_token(42, now=1_700_000_000)
+            self.assertEqual(read_session_token(token, now=1_700_000_001), 42)
+            self.assertIsNone(read_session_token(token + "x", now=1_700_000_001))
+            self.assertIsNone(read_session_token("42", now=1_700_000_001))
+
+    def test_expired_session_is_rejected(self):
+        issued_at = 1_700_000_000
+        with patch.dict(os.environ, {"APP_SECRET_KEY": "test-secret-key-for-unit-tests-32-bytes-minimum"}):
+            token = create_session_token(7, now=issued_at)
+            self.assertIsNone(read_session_token(token, now=issued_at + 12 * 60 * 60 + 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

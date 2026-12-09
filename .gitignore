@@ -1,0 +1,6 @@
+/progect/demo.db
+/progect/demo.db-shm
+/progect/demo.db-wal
+/progect/.session-secret
+/progect/__pycache__/
+/progect/tests/__pycache__/
