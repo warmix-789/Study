@@ -110,6 +110,8 @@
         .day-block .badge { min-height: 23px; display: inline-flex; align-items: center; justify-content: center; font-size: .68rem; }
         .day-actions { display: grid; gap: 4px; }
         .day-actions .btn { min-height: 34px; }
+        .leave-form { display: flex; justify-content: center; }
+        .day-actions .leave-action { width: auto; min-height: 30px; padding: .2rem .55rem !important; font-size: .7rem !important; line-height: 1.1; }
         .swipe-hint { display: none; color: #737780; font-size: .75rem; }
         .mobile-actionbar { display: none; }
         .dark-theme .employee-name { color: var(--text-color); }
@@ -159,6 +161,7 @@
             .alert { border-radius: 16px; }
             .day-block { flex-basis: 68px; min-width: 68px !important; min-height: 108px; }
             .day-actions .btn { min-height: 38px; font-size: .68rem !important; }
+            .day-actions .leave-action { min-height: 34px; }
             .day-block .badge { max-width: 100%; font-size: .64rem; }
             .apple-card { border-radius: 17px; }
             .modal-dialog { margin: .5rem; }
@@ -384,8 +387,8 @@
                                                 <button type="button" class="btn btn-sm btn-light border apple-btn w-100 edit-shift-trigger" aria-label="Изменить смену: {{ emp.name }}, {{ days[i] }}" title="Изменить смену" data-emp-id="{{ emp.id }}" data-employee-name="{{ emp.name }}" data-day-index="{{ i }}" data-day-label="{{ days[i] }}" data-current-shift="{{ status }}" data-bs-toggle="modal" data-bs-target="#editShiftModal">⚙️</button>
                                             {% endif %}
                                             {% if status in ['Р', 'Д', 'Н', '8', '11', '22'] and (current_user.id == emp.id or current_user.role in ['Админ', 'Менеджер']) %}
-                                                <form action="/request-leave/{{ emp.id }}/{{ i }}" method="post" class="m-0">
-                                                    <button type="submit" class="btn btn-outline-primary apple-btn w-100" aria-label="Запросить отгул: {{ days[i] }}" title="Запросить отгул">Отгул</button>
+                                                <form action="/request-leave/{{ emp.id }}/{{ i }}" method="post" class="m-0 leave-form">
+                                                    <button type="submit" class="btn btn-outline-primary apple-btn leave-action" aria-label="Запросить отгул: {{ days[i] }}" title="Запросить отгул">Отгул</button>
                                                 </form>
                                             {% endif %}
                                         </div>
