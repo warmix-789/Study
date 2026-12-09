@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Boolean
+from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, Text
 from sqlalchemy.orm import relationship
 from database import Base
 
@@ -35,3 +35,10 @@ class Notification(Base):
     message = Column(String)
     is_read = Column(Boolean, default=False)
     employee = relationship("Employee", back_populates="notifications")
+
+class ImportedSchedule(Base):
+    __tablename__ = "imported_schedules"
+
+    id = Column(Integer, primary_key=True)
+    title = Column(String, nullable=False)
+    html_content = Column(Text, nullable=False)

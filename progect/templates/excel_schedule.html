@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} — вид Excel</title>
+    <style>
+        :root { color-scheme: light; font-family: Arial, sans-serif; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: #202124; background: #f3f4f6; }
+        .toolbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 12px 18px; background: #fff; border-bottom: 1px solid #dfe1e5; box-shadow: 0 2px 6px #00000012; }
+        .toolbar h1 { margin: 0; font-size: 17px; font-weight: 600; }
+        .toolbar a { color: #174ea6; text-decoration: none; white-space: nowrap; }
+        .toolbar .hint { margin-left: auto; color: #5f6368; font-size: 12px; }
+        .sheet-frame { height: calc(100vh - 52px); overflow: auto; background: #fff; }
+        .sheet-content { width: max-content; min-width: 100%; }
+        @media (max-width: 640px) {
+            .toolbar { flex-wrap: wrap; gap: 8px 12px; padding: 10px 12px; }
+            .toolbar h1 { font-size: 14px; }
+            .toolbar .hint { width: 100%; margin-left: 0; }
+            .sheet-frame { height: calc(100vh - 76px); }
+        }
+        @media print {
+            .toolbar { display: none; }
+            .sheet-frame { height: auto; overflow: visible; }
+        }
+    </style>
+</head>
+<body>
+    <header class="toolbar">
+        <a href="/">← К графику приложения</a>
+        <h1>{{ title }}</h1>
+        <span class="hint">Прокручивайте лист по горизонтали и вертикали</span>
+    </header>
+    <main class="sheet-frame">
+        <div class="sheet-content">{{ sheet_html|safe }}</div>
+    </main>
+</body>
+</html>
