@@ -74,7 +74,10 @@ app.config["SECRET_KEY"] = secret_file.read_text(
 
 app.config[
     "SQLALCHEMY_DATABASE_URI"
-] = "sqlite:///diary.db"
+] = os.environ.get(
+    "DIARY_DATABASE_URL",
+    "sqlite:///diary.db",
+)
 
 app.config[
     "SQLALCHEMY_TRACK_MODIFICATIONS"

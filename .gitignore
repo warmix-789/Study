@@ -4,3 +4,7 @@
 /progect/.session-secret
 /progect/__pycache__/
 /progect/tests/__pycache__/
+
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
