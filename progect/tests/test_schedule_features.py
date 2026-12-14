@@ -141,6 +141,7 @@ class ScheduleFeatureTests(unittest.TestCase):
                 "calendar_view": "month",
                 "compact_schedule": "1",
                 "dashboard_layout": '["profile","schedule"]',
+                "dashboard_widget_layout": '["schedule","overview","staffing"]',
             },
             headers={"X-Requested-With": "XMLHttpRequest"},
         )
@@ -152,17 +153,26 @@ class ScheduleFeatureTests(unittest.TestCase):
             headers={"X-Requested-With": "XMLHttpRequest"},
         )
         self.assertEqual(invalid_layout.status_code, 400)
+        invalid_widget_layout = self.client.post(
+            "/save-preferences",
+            data={"dashboard_widget_layout": '["unknown-widget"]'},
+            headers={"X-Requested-With": "XMLHttpRequest"},
+        )
+        self.assertEqual(invalid_widget_layout.status_code, 400)
         page = self.client.get("/")
         self.assertEqual(page.status_code, 200)
         self.assertIn('data-theme="dark"'.encode(), page.content)
         self.assertIn("compact-ui".encode(), page.content)
         self.assertIn('data-app-icon="schedule"'.encode(), page.content)
         self.assertIn('id="launcherGrid"'.encode(), page.content)
+        self.assertIn('id="blockEditToolbar"'.encode(), page.content)
+        self.assertIn('data-dashboard-widget="schedule"'.encode(), page.content)
         with SessionLocal() as db:
             prefs = db.query(models.EmployeePreference).filter_by(employee_id=self.worker_id).one()
             self.assertEqual(prefs.calendar_view, "month")
             self.assertTrue(prefs.compact_schedule)
             self.assertEqual(json.loads(prefs.dashboard_layout)[:2], ["profile", "schedule"])
+            self.assertEqual(json.loads(prefs.dashboard_widget_layout)[:3], ["schedule", "overview", "staffing"])
 
     def test_shift_reminders_cover_today_and_tomorrow_and_respect_opt_out(self):
         self._login(self.client, "worker_test")

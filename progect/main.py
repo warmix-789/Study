@@ -58,9 +58,11 @@ if "employees" in inspect(engine).get_table_names():
     table_names = set(inspect(engine).get_table_names())
     if "employee_preferences" in table_names:
         preference_columns = {column["name"] for column in inspect(engine).get_columns("employee_preferences")}
-        if "dashboard_layout" not in preference_columns:
+        missing_layout_columns = {"dashboard_layout", "dashboard_widget_layout"} - preference_columns
+        if missing_layout_columns:
+            missing_text = ", ".join(sorted(missing_layout_columns))
             raise RuntimeError(
-                "Database schema needs an explicit backup and migration; missing employee_preferences.dashboard_layout. "
+                f"Database schema needs an explicit backup and migration; missing employee_preferences columns: {missing_text}. "
                 "Set DATABASE_URL to the intended database, back it up, then run "
                 "APP_SCHEMA_MIGRATION=1 python migrate_employee_settings.py."
             )
@@ -206,9 +208,13 @@ SCHEDULE_TEMPLATES = {
 DASHBOARD_ICON_ORDER = (
     "schedule", "staffing", "requests", "add-employee", "access", "settings", "profile",
 )
+DASHBOARD_WIDGET_ORDER = (
+    "demo-banner", "welcome", "notice", "today", "leave-requests", "overview",
+    "staffing", "management", "roster-meta", "period", "schedule",
+)
 
 
-def normalize_dashboard_order(value):
+def normalize_dashboard_order(value, allowed_order):
     if isinstance(value, str):
         try:
             value = json.loads(value)
@@ -218,9 +224,9 @@ def normalize_dashboard_order(value):
         value = []
     selected = []
     for item in value:
-        if isinstance(item, str) and item in DASHBOARD_ICON_ORDER and item not in selected:
+        if isinstance(item, str) and item in allowed_order and item not in selected:
             selected.append(item)
-    return selected + [item for item in DASHBOARD_ICON_ORDER if item not in selected]
+    return selected + [item for item in allowed_order if item not in selected]
 _CYRILLIC_TO_LATIN = str.maketrans({
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
     "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
@@ -587,7 +593,8 @@ def get_employees_page(
             "calendar_first_day": date(CALENDAR_YEAR, CALENDAR_MONTH, 1).isoformat(),
             "calendar_last_day": date(CALENDAR_YEAR, CALENDAR_MONTH, len(DAYS)).isoformat(),
             "preferences": user_preferences,
-            "dashboard_order": normalize_dashboard_order(user_preferences.dashboard_layout),
+            "dashboard_order": normalize_dashboard_order(user_preferences.dashboard_layout, DASHBOARD_ICON_ORDER),
+            "dashboard_widget_order": normalize_dashboard_order(user_preferences.dashboard_widget_layout, DASHBOARD_WIDGET_ORDER),
             "demo_mode": DEMO_MODE,
             "welcome": bool(welcome),
             "notice_text": {
@@ -648,9 +655,24 @@ async def save_preferences(
         if not isinstance(layout, list) or any(not isinstance(item, str) for item in layout):
             raise HTTPException(400, detail="Некорректный порядок блоков.")
         if any(item not in DASHBOARD_ICON_ORDER for item in layout):
-            raise HTTPException(400, detail="В настройках есть неизвестный блок.")
+            raise HTTPException(400, detail="В настройках есть неизвестный значок.")
         preferences.dashboard_layout = json.dumps(
-            normalize_dashboard_order(layout), ensure_ascii=False, separators=(",", ":")
+            normalize_dashboard_order(layout, DASHBOARD_ICON_ORDER), ensure_ascii=False, separators=(",", ":")
+        )
+    if "dashboard_widget_layout" in form:
+        raw_layout = str(form.get("dashboard_widget_layout", ""))
+        if len(raw_layout) > 4096:
+            raise HTTPException(400, detail="Настройка блоков слишком длинная.")
+        try:
+            layout = json.loads(raw_layout)
+        except (TypeError, ValueError):
+            raise HTTPException(400, detail="Не удалось прочитать расположение блоков.")
+        if not isinstance(layout, list) or any(not isinstance(item, str) for item in layout):
+            raise HTTPException(400, detail="Некорректный порядок блоков.")
+        if any(item not in DASHBOARD_WIDGET_ORDER for item in layout):
+            raise HTTPException(400, detail="В настройках есть неизвестный блок.")
+        preferences.dashboard_widget_layout = json.dumps(
+            normalize_dashboard_order(layout, DASHBOARD_WIDGET_ORDER), ensure_ascii=False, separators=(",", ":")
         )
 
     boolean_fields = {

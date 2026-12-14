@@ -311,12 +311,28 @@
         .launcher-count { position: absolute; top: 2px; left: calc(50% + 13px); min-width: 19px; padding: 2px 5px; border: 2px solid var(--card-bg); border-radius: 20px; background: #ef5350; color: white; font-size: .65rem; font-weight: 750; line-height: 1.1; }
         .launcher-edit-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 4px 0; border-top: 1px solid var(--card-border); color: var(--muted-color); font-size: .78rem; }
         .launcher-edit-hint[hidden], .launcher-header #launcherDone[hidden] { display: none; }
-        .launcher-editing .launcher-icon { animation: icon-wiggle .16s ease-in-out infinite alternate; }
-        .launcher-editing .launcher-icon:nth-child(even) { animation-delay: .08s; }
-        .launcher-icon.is-dragging { z-index: 5; transform: scale(1.12); border-color: var(--brand-color); background: var(--card-bg); box-shadow: 0 12px 26px rgba(25,50,90,.2); animation: none !important; }
+        .launcher-editing .launcher-icon { animation: icon-wiggle .34s ease-in-out infinite alternate; }
+        .launcher-editing .launcher-icon:nth-child(even) { animation-delay: .17s; }
+        .launcher-icon.is-dragging { z-index: 5; transform: scale(1.045); border-color: color-mix(in srgb, var(--brand-color) 45%, transparent); background: var(--card-bg); box-shadow: 0 8px 20px rgba(25,50,90,.13); animation: none !important; }
+        .block-edit-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 11px 14px; border: 1px solid var(--card-border); border-radius: 16px; background: var(--card-bg); color: var(--muted-color); font-size: .82rem; }
+        .block-edit-toolbar > div { display: flex; gap: 8px; flex: 0 0 auto; }
+        .block-edit-toolbar[hidden] { display: none; }
+        @media (max-width: 560px) {
+            .launcher-settings-panel, .block-edit-toolbar { align-items: flex-start; flex-wrap: wrap; }
+            .launcher-settings-panel > div { flex: 1 1 100%; }
+            .block-edit-toolbar > div { width: 100%; justify-content: flex-end; }
+            .block-edit-toolbar .btn { min-height: 40px; }
+        }
+        .dashboard-content > [data-dashboard-widget] { transition: transform .24s cubic-bezier(.2,.75,.25,1), box-shadow .24s ease, outline-color .24s ease; }
+        .dashboard-content.widget-editing > [data-dashboard-widget] { position: relative; cursor: grab; touch-action: none; }
+        .dashboard-content.widget-editing > [data-dashboard-widget]::after { content: attr(data-widget-label); position: absolute; z-index: 2; top: 8px; right: 10px; padding: 4px 9px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--card-bg); color: var(--muted-color); font-size: .68rem; font-weight: 650; opacity: .9; pointer-events: none; }
+        .dashboard-content.widget-editing > [data-dashboard-widget] { animation: widget-wiggle .42s ease-in-out infinite alternate; }
+        .dashboard-content.widget-editing > [data-dashboard-widget]:nth-of-type(even) { animation-delay: .21s; }
+        .dashboard-content.widget-editing > [data-dashboard-widget].is-widget-dragging { z-index: 10; cursor: grabbing; transform: scale(1.012); outline: 2px solid color-mix(in srgb, var(--brand-color) 48%, transparent); outline-offset: 3px; box-shadow: 0 12px 28px rgba(25,50,90,.14); animation: none !important; pointer-events: none; }
         .launcher-settings-panel { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; border: 1px solid var(--card-border); border-radius: 16px; background: color-mix(in srgb, var(--brand-color) 5%, var(--card-bg)); }
         .launcher-settings-panel p { margin-top: 3px; }
-        @keyframes icon-wiggle { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+        @keyframes icon-wiggle { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+        @keyframes widget-wiggle { from { transform: rotate(-.14deg) translateY(0); } to { transform: rotate(.14deg) translateY(-1px); } }
         .access-modal-dialog { width: min(1100px, calc(100vw - 24px)); max-width: none; }
         .access-modal-body { overflow-x: hidden; }
         .access-card-list { display: grid; gap: 12px; }
@@ -395,7 +411,11 @@
             </div>
         </div>
 
-        <main id="dashboardContent" class="dashboard-content">
+        <main id="dashboardContent" class="dashboard-content" data-widget-order='{{ dashboard_widget_order|tojson }}'>
+            <div id="blockEditToolbar" class="block-edit-toolbar" hidden>
+                <span>Удерживайте панель до лёгкого покачивания, затем перетаскивайте её целиком.</span>
+                <div><button type="button" id="resetBlockOrder" class="btn btn-sm btn-outline-secondary apple-btn">Сбросить</button><button type="button" id="finishBlockOrder" class="btn btn-sm btn-primary apple-btn">Готово</button></div>
+            </div>
             <section id="appLauncher" class="app-launcher mb-4" data-icon-order='{{ dashboard_order|tojson }}' aria-label="Быстрые действия">
                 <div class="launcher-header"><div><h2>Мои действия</h2><p>Быстрый доступ к нужным разделам</p></div><button type="button" id="launcherDone" class="btn btn-sm btn-primary apple-btn" hidden>Готово</button></div>
                 <div id="launcherGrid" class="launcher-grid">
@@ -411,23 +431,23 @@
             </section>
 
         {% if demo_mode %}
-        <div class="demo-mode-banner mb-3" role="status"><span class="demo-status-dot"></span><div><strong>Демо-режим</strong><span> Все данные вымышлены и не связаны с рабочей базой.</span></div></div>
+        <div class="demo-mode-banner mb-3" data-dashboard-widget="demo-banner" data-widget-label="Демо-режим" role="status"><span class="demo-status-dot"></span><div><strong>Демо-режим</strong><span> Все данные вымышлены и не связаны с рабочей базой.</span></div></div>
         {% endif %}
         {% if welcome %}
-        <section class="welcome-card mb-3" role="status" id="welcomeCard">
+        <section class="welcome-card mb-3" role="status" id="welcomeCard" data-dashboard-widget="welcome" data-widget-label="Приветствие">
             <span class="welcome-check" aria-hidden="true">✓</span>
             <div class="welcome-copy"><strong>Добро пожаловать, {{ current_user.name }}!</strong><span>{% if demo_mode %}Открыта демонстрационная версия — здесь можно безопасно посмотреть работу графика.{% else %}Вы вошли в систему. Ваш график и заявки доступны ниже.{% endif %}</span></div>
             <button type="button" class="welcome-dismiss" aria-label="Закрыть приветствие" data-dismiss-welcome>×</button>
         </section>
         {% endif %}
         {% if notice_text %}
-        <div class="alert alert-success apple-card mb-3" role="status">{{ notice_text }}</div>
+        <div class="alert alert-success apple-card mb-3" role="status" data-dashboard-widget="notice" data-widget-label="Сообщение">{{ notice_text }}</div>
         {% endif %}
 
 
         <!-- БАННЕР "ПОРА НА РАБОТУ" -->
         {% if working_today %}
-        <div class="alert alert-info apple-card border-info border-2 d-flex align-items-center mb-4 fade-in">
+        <div class="alert alert-info apple-card border-info border-2 d-flex align-items-center mb-4 fade-in" data-dashboard-widget="today" data-widget-label="Смена сегодня">
             <div class="fs-2 me-3">🏢</div>
             <div>
                 <h5 class="fw-bold mb-1">Пора на работу!</h5>
@@ -438,7 +458,7 @@
 
         <!-- ПАНЕЛЬ АДМИНА: ЗАЯВКИ НА ОТГУЛ -->
         {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] and pending_requests %}
-        <div id="leaveRequestsWidget" class="apple-card p-4 mb-4" style="background: rgba(255, 193, 7, 0.1);">
+        <div id="leaveRequestsWidget" class="apple-card p-4 mb-4" data-dashboard-widget="leave-requests" data-widget-label="Заявки на отгул" style="background: rgba(255, 193, 7, 0.1);">
             <h5 class="fw-bold mb-3 text-warning">Заявки на отгул ({{ pending_requests|length }})</h5>
             <ul class="mb-0 list-unstyled">
                 {% for req in pending_requests %}
@@ -455,7 +475,7 @@
         {% endif %}
 
         {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
-        <section class="overview-grid mb-4" aria-label="Краткая сводка">
+        <section class="overview-grid mb-4" aria-label="Краткая сводка" data-dashboard-widget="overview" data-widget-label="Краткая сводка">
             <article class="overview-card"><span class="overview-icon">👥</span><div><small>Сотрудников в списке</small><strong>{{ employee_count }}</strong></div></article>
             <article class="overview-card"><span class="overview-icon">🗓️</span><div><small>Ожидают решения</small><strong>{{ pending_requests|length }}</strong></div></article>
             <article class="overview-card"><span class="overview-icon">🟢</span><div><small>На смене · {{ summary_date_label }}</small><strong>{{ staffing_summary.total }}</strong></div></article>
@@ -463,7 +483,7 @@
         {% endif %}
 
         {% if staffing_summary %}
-        <section class="apple-card p-4 mb-4" id="staffingSummary" aria-labelledby="staffingTitle">
+        <section class="apple-card p-4 mb-4" id="staffingSummary" aria-labelledby="staffingTitle" data-dashboard-widget="staffing" data-widget-label="Состав смены">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
                 <div>
                     <h2 class="h5 fw-bold mb-1" id="staffingTitle">Состав смены</h2>
@@ -491,7 +511,7 @@
 
         <!-- ПАНЕЛЬ УПРАВЛЕНИЯ ДЛЯ РУКОВОДСТВА -->
         {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
-        <div class="management-toolbar d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div class="management-toolbar d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3" data-dashboard-widget="management" data-widget-label="Панель управления">
             <form action="/" method="get" class="d-flex align-items-center gap-2 apple-card p-2 flex-grow-1" style="max-width: 500px;">
                 <input type="search" name="search" class="form-control border-0 bg-transparent shadow-none text-dark" placeholder="🔍 Имя сотрудника" value="{{ search }}" aria-label="Поиск сотрудника">
                 <select name="sort" class="form-select border-0 bg-transparent shadow-none text-dark w-auto" aria-label="Сортировка">
@@ -518,7 +538,7 @@
         {% endif %}
 
         {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
-        <div class="roster-meta mb-3">
+        <div class="roster-meta mb-3" data-dashboard-widget="roster-meta" data-widget-label="Навигация по сотрудникам">
             <span>Показано <b>{{ employees|length }}</b> из <b>{{ employee_count }}</b></span>
             {% if total_pages > 1 %}
             <nav class="roster-pagination" aria-label="Страницы списка сотрудников">
@@ -530,7 +550,7 @@
         </div>
         {% endif %}
 
-        <section class="apple-card schedule-toolbar mb-3" data-schedule-period data-day-count="{{ days|length }}" data-day-labels="{{ days|join('|') }}" data-today-index="{{ today_index }}" aria-label="Период отображения графика">
+        <section class="apple-card schedule-toolbar mb-3" data-dashboard-widget="period" data-widget-label="Период графика" data-schedule-period data-day-count="{{ days|length }}" data-day-labels="{{ days|join('|') }}" data-today-index="{{ today_index }}" aria-label="Период отображения графика">
             <div class="period-summary">
                 <span class="period-eyebrow">Расписание · {{ month_label }}</span>
                 <strong class="period-range" id="periodRange" aria-live="polite">Загрузка периода…</strong>
@@ -557,7 +577,7 @@
         </section>
 
         <!-- ГЛАВНАЯ ТАБЛИЦА -->
-        <div id="scheduleWidget" class="apple-card schedule-card p-1 mb-5">
+        <div id="scheduleWidget" class="apple-card schedule-card p-1 mb-5" data-dashboard-widget="schedule" data-widget-label="Расписание сотрудников">
             <table class="table table-apple align-middle mb-0">
                 <thead>
                     <tr>
@@ -713,6 +733,10 @@
                         <div class="launcher-settings-panel mt-3">
                             <div><strong>Быстрые действия</strong><p class="small text-muted mb-0">Зажмите значок, дождитесь покачивания и перетащите его на новое место.</p></div>
                             <button type="button" class="btn btn-outline-primary apple-btn" id="showLauncher">Показать значки</button>
+                        </div>
+                        <div class="launcher-settings-panel mt-2">
+                            <div><strong>Блоки главного экрана</strong><p class="small text-muted mb-0">Меняйте местами сводку, расписание и другие большие панели.</p></div>
+                            <button type="button" class="btn btn-outline-primary apple-btn" id="showBlockEditor">Переставить блоки</button>
                         </div>
                         <hr>
                         <p class="text-muted small">Уведомления показываются внутри программы.</p>
@@ -1072,6 +1096,121 @@
             if (launcherHint) launcherHint.hidden = false;
         });
         document.getElementById('themeToggle')?.addEventListener('contextmenu', (event) => event.preventDefault());
+
+        const dashboard = document.getElementById('dashboardContent');
+        const blockToolbar = document.getElementById('blockEditToolbar');
+        const defaultWidgetOrder = ['demo-banner', 'welcome', 'notice', 'today', 'leave-requests', 'overview', 'staffing', 'management', 'roster-meta', 'period', 'schedule'];
+        const dashboardWidgets = () => dashboard ? [...dashboard.querySelectorAll(':scope > [data-dashboard-widget]')] : [];
+        const widgetId = (element) => element?.dataset.dashboardWidget;
+        const saveWidgetOrder = () => savePreference({ dashboard_widget_layout: JSON.stringify(dashboardWidgets().map(widgetId)) });
+        const applyWidgetOrder = (order) => {
+            if (!dashboard) return;
+            const widgets = new Map(dashboardWidgets().map((widget) => [widgetId(widget), widget]));
+            [...new Set([...(Array.isArray(order) ? order : []), ...defaultWidgetOrder])].forEach((id) => {
+                const widget = widgets.get(id);
+                if (widget) dashboard.appendChild(widget);
+            });
+        };
+        if (dashboard) {
+            try { applyWidgetOrder(JSON.parse(dashboard.dataset.widgetOrder || '[]')); }
+            catch (_) { applyWidgetOrder(defaultWidgetOrder); }
+        }
+        let widgetEditing = false;
+        let widgetPointer = null;
+        let widgetHoldTimer = null;
+        let draggedWidget = null;
+        let movedWidgetDuringDrag = false;
+        let suppressWidgetClick = false;
+        const clearWidgetHold = () => { if (widgetHoldTimer) window.clearTimeout(widgetHoldTimer); widgetHoldTimer = null; };
+        const enterWidgetEditMode = () => {
+            if (widgetEditing) return;
+            widgetEditing = true;
+            dashboard?.classList.add('widget-editing');
+            if (blockToolbar) blockToolbar.hidden = false;
+            if (navigator.vibrate) navigator.vibrate(10);
+        };
+        const leaveWidgetEditMode = () => {
+            widgetEditing = false;
+            dashboard?.classList.remove('widget-editing');
+            dashboardWidgets().forEach((widget) => widget.classList.remove('is-widget-dragging'));
+            if (blockToolbar) blockToolbar.hidden = true;
+            draggedWidget = null;
+            widgetPointer = null;
+            clearWidgetHold();
+            saveWidgetOrder();
+        };
+        const reorderWidgetAtPoint = (x, y) => {
+            if (!draggedWidget || !dashboard) return;
+            const target = document.elementFromPoint(x, y)?.closest('[data-dashboard-widget]');
+            if (!target || target === draggedWidget || target.parentElement !== dashboard) return;
+            const rect = target.getBoundingClientRect();
+            dashboard.insertBefore(draggedWidget, y < rect.top + rect.height / 2 ? target : target.nextSibling);
+            movedWidgetDuringDrag = true;
+        };
+        dashboardWidgets().forEach((widget) => {
+            widget.addEventListener('pointerdown', (event) => {
+                if (event.target.closest('a, button, input, select, textarea, [contenteditable="true"]')) return;
+                if (event.pointerType === 'mouse' && event.button !== 0) return;
+                clearWidgetHold();
+                widgetPointer = { id: event.pointerId, widget, x: event.clientX, y: event.clientY };
+                movedWidgetDuringDrag = false;
+                if (widgetEditing) {
+                    draggedWidget = widget;
+                    widget.classList.add('is-widget-dragging');
+                    widget.setPointerCapture?.(event.pointerId);
+                    event.preventDefault();
+                    return;
+                }
+                widgetHoldTimer = window.setTimeout(() => {
+                    if (!widgetPointer || widgetPointer.id !== event.pointerId) return;
+                    enterWidgetEditMode();
+                    draggedWidget = widget;
+                    widget.classList.add('is-widget-dragging');
+                    widget.setPointerCapture?.(event.pointerId);
+                    suppressWidgetClick = true;
+                }, 520);
+            });
+        });
+        document.addEventListener('pointermove', (event) => {
+            if (!widgetPointer || event.pointerId !== widgetPointer.id) return;
+            if (!draggedWidget && Math.hypot(event.clientX - widgetPointer.x, event.clientY - widgetPointer.y) > 12) clearWidgetHold();
+            if (draggedWidget) {
+                event.preventDefault();
+                reorderWidgetAtPoint(event.clientX, event.clientY);
+            }
+        }, { passive: false });
+        document.addEventListener('pointerup', (event) => {
+            if (!widgetPointer || event.pointerId !== widgetPointer.id) return;
+            clearWidgetHold();
+            if (draggedWidget) {
+                draggedWidget.classList.remove('is-widget-dragging');
+                if (movedWidgetDuringDrag) saveWidgetOrder();
+                draggedWidget = null;
+            }
+            widgetPointer = null;
+        });
+        document.addEventListener('pointercancel', () => {
+            clearWidgetHold();
+            draggedWidget?.classList.remove('is-widget-dragging');
+            draggedWidget = null;
+            widgetPointer = null;
+        });
+        document.addEventListener('click', (event) => {
+            if (!suppressWidgetClick || !event.target.closest('[data-dashboard-widget]')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            suppressWidgetClick = false;
+        }, true);
+        document.getElementById('finishBlockOrder')?.addEventListener('click', leaveWidgetEditMode);
+        document.getElementById('resetBlockOrder')?.addEventListener('click', () => {
+            applyWidgetOrder(defaultWidgetOrder);
+            saveWidgetOrder();
+        });
+        document.getElementById('showBlockEditor')?.addEventListener('click', () => {
+            bootstrap.Modal.getInstance(document.getElementById('preferencesModal'))?.hide();
+            dashboard?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            enterWidgetEditMode();
+        });
 
         document.querySelector('[data-dismiss-welcome]')?.addEventListener('click', () => {
             document.getElementById('welcomeCard')?.remove();

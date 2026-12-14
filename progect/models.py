@@ -41,6 +41,7 @@ class EmployeePreference(Base):
     notify_leave_updates = Column(Boolean, nullable=False, default=True)
     shift_reminders = Column(Boolean, nullable=False, default=True)
     dashboard_layout = Column(Text, nullable=False, default="[]")
+    dashboard_widget_layout = Column(Text, nullable=False, default="[]")
     employee = relationship("Employee", back_populates="preferences")
 
 class LeaveRequest(Base):

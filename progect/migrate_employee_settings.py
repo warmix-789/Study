@@ -65,6 +65,11 @@ def main() -> None:
                 "ALTER TABLE employee_preferences ADD COLUMN dashboard_layout TEXT NOT NULL DEFAULT '[]'"
             ))
             changed = True
+        if "employee_preferences" in tables and "dashboard_widget_layout" not in preference_columns:
+            connection.execute(text(
+                "ALTER TABLE employee_preferences ADD COLUMN dashboard_widget_layout TEXT NOT NULL DEFAULT '[]'"
+            ))
+            changed = True
 
     if changed:
         print("Employee settings and dashboard layout migration completed; records were preserved.")
