@@ -29,15 +29,15 @@
         }
 
         :root[data-theme="dark"] body, body.dark-theme {
-            --bg-color: #111827;
-            --text-color: #f0f4fb;
-            --muted-color: #aab7ca;
-            --card-bg: #192436;
-            --card-border: #344258;
-            --day-bg: #192436;
-            --day-border: #344258;
-            --brand-color: #72a5ff;
-            --brand-strong: #8cb6ff;
+            --bg-color: #09090b;
+            --text-color: #f4f4f5;
+            --muted-color: #a1a1aa;
+            --card-bg: #151517;
+            --card-border: #303034;
+            --day-bg: #151517;
+            --day-border: #303034;
+            --brand-color: #c4c4cc;
+            --brand-strong: #e4e4e7;
         }
 
         body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; background-color: var(--bg-color); color: var(--text-color); }
@@ -63,12 +63,17 @@
         .scrollable-schedule::-webkit-scrollbar-track { background: rgba(0,0,0,0.04); border-radius: 10px; margin-top: 5px; }
         .scrollable-schedule::-webkit-scrollbar-thumb { background: #86868b; border-radius: 10px; }
 
-        .dark-theme .modal-content { background-color: #2c2c2e; color: #f5f5f7; border: 1px solid #3a3a3c; }
-        .dark-theme .form-control, .dark-theme .form-select { background-color: #1c1c1e; color: #f5f5f7; border-color: #3a3a3c; }
-        .dark-theme .bg-light { background-color: #1c1c1e !important; }
-        .dark-theme .text-dark { color: #f5f5f7 !important; }
-        .dark-theme .btn-light { background-color: #3a3a3c; color: #f5f5f7; border-color: #48484a; }
-        .dark-theme .text-muted { color: #98989d !important; }
+        .dark-theme .modal-content { background-color: #19191b; color: #f4f4f5; border: 1px solid #303034; }
+        .dark-theme .form-control, .dark-theme .form-select { background-color: #18181b; color: #f4f4f5; border-color: #3f3f46; }
+        .dark-theme .bg-light { background-color: #18181b !important; }
+        .dark-theme .text-dark { color: #f4f4f5 !important; }
+        .dark-theme .btn-light { background-color: #303034; color: #f4f4f5; border-color: #45454a; }
+        .dark-theme .text-muted { color: #a1a1aa !important; }
+        .dark-theme .btn-primary { color: #111113 !important; background-color: #e4e4e7 !important; border-color: #e4e4e7 !important; }
+        .dark-theme .btn-primary:hover { background-color: #fafafa !important; border-color: #fafafa !important; }
+        .dark-theme .btn-outline-primary { color: #d4d4d8 !important; border-color: #52525b !important; }
+        .dark-theme .btn-outline-primary:hover { color: #fafafa !important; background-color: #303034 !important; border-color: #71717a !important; }
+        .dark-theme .text-primary { color: #d4d4d8 !important; }
 
         .day-block .badge { padding-left: 0.2rem !important; padding-right: 0.2rem !important; font-size: 0.65rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -118,8 +123,9 @@
         .swipe-hint { display: none; color: #737780; font-size: .75rem; }
         .mobile-actionbar { display: none; }
         .dark-theme .employee-name { color: var(--text-color); }
-        .dark-theme .employee-name:hover { color: #73a9ff; }
-        .dark-theme .apple-card { box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+        .dark-theme .employee-name:hover { color: #e4e4e7; }
+        .dark-theme .app-brand-mark { background: linear-gradient(145deg,#52525b,#27272a); box-shadow: 0 8px 20px rgba(0,0,0,.28); }
+        .dark-theme .apple-card { box-shadow: 0 8px 30px rgba(0,0,0,.28); }
         .modal-dialog { margin: 1rem auto; }
         .modal-content { border-radius: 22px; }
 
@@ -147,7 +153,7 @@
             .mobile-actionbar { position: fixed; z-index: 1030; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 7px; border: 1px solid var(--card-border); border-radius: 18px; background: rgba(255,255,255,.92); box-shadow: 0 8px 28px rgba(0,0,0,.18); backdrop-filter: none; }
             .mobile-actionbar a, .mobile-actionbar button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 12px; background: transparent; color: #2d3440; font: 600 .78rem/1.1 system-ui,sans-serif; text-decoration: none; }
             .mobile-actionbar a:active, .mobile-actionbar button:active { background: rgba(10,132,255,.12); }
-            .dark-theme .mobile-actionbar { background: rgba(38,39,43,.94); }
+            .dark-theme .mobile-actionbar { background: rgba(24,24,27,.96); border-color: #3f3f46; }
             .dark-theme .mobile-actionbar a, .dark-theme .mobile-actionbar button { color: #f4f5f7; }
             body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
         }
@@ -233,14 +239,14 @@
         .day-block.is-today { border-color: var(--brand-color); box-shadow: 0 0 0 2px rgba(57,120,232,.12); }
         .day-block.is-period-hidden { display: none !important; }
         .day-block .day-label { color: var(--muted-color) !important; }
-        .dark-theme body, :root[data-theme="dark"] body { background: radial-gradient(ellipse at 12% 0, rgba(114,165,255,.08), transparent 34%), var(--bg-color); }
-        .dark-theme .period-switch { background: #111827; }
-        .dark-theme .period-switch button[aria-pressed="true"] { background: #26354b; color: #a8c7ff; }
-        .dark-theme .shift-day { color: #b8d1ff !important; background: #223654 !important; border-color: #385580 !important; }
-        .dark-theme .shift-night { color: #d0caff !important; background: #302d54 !important; border-color: #494475 !important; }
-        .dark-theme .shift-hours { color: #b5e9f4 !important; background: #1d3b47 !important; border-color: #2c5664 !important; }
-        .dark-theme .shift-off { color: #c2ccda !important; background: #2b3544 !important; border-color: #3a4657 !important; }
-        .dark-theme .shift-leave { color: #f5d895 !important; background: #4a3a20 !important; border-color: #6c5328 !important; }
+        .dark-theme body, :root[data-theme="dark"] body { background: radial-gradient(ellipse at 12% 0, rgba(255,255,255,.025), transparent 34%), var(--bg-color); }
+        .dark-theme .period-switch { background: #101012; }
+        .dark-theme .period-switch button[aria-pressed="true"] { background: #303034; color: #f4f4f5; }
+        .dark-theme .shift-day { color: #e4e4e7 !important; background: #303034 !important; border-color: #45454a !important; }
+        .dark-theme .shift-night { color: #dedee3 !important; background: #29292d !important; border-color: #414147 !important; }
+        .dark-theme .shift-hours { color: #b8d0d4 !important; background: #222c2e !important; border-color: #374548 !important; }
+        .dark-theme .shift-off { color: #c4c4cc !important; background: #27272a !important; border-color: #3f3f46 !important; }
+        .dark-theme .shift-leave { color: #e6d4ad !important; background: #332d22 !important; border-color: #50432f !important; }
         .dark-theme .app-brand-copy h1 { color: var(--text-color) !important; }
         .dark-theme .app-brand-copy p { color: var(--muted-color); }
         .dark-theme .management-toolbar .form-control, .dark-theme .management-toolbar .form-select { color: var(--text-color) !important; }
@@ -275,10 +281,10 @@
         .welcome-dismiss:hover { background: rgba(57,120,232,.09); }
         @keyframes welcome-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes check-pop { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
-        .dark-theme .demo-mode-banner { border-color: #385580; background: #1b2b43; color: #c6d9fa; }
-        .dark-theme .welcome-card { border-color: #385580; background: linear-gradient(110deg,#1b2b43,#192436); }
-        .dark-theme .welcome-copy strong { color: #f0f4fb; }
-        .dark-theme .welcome-copy span, .dark-theme .welcome-dismiss { color: #aab7ca; }
+        .dark-theme .demo-mode-banner { border-color: #45454a; background: #1c1c1f; color: #d4d4d8; }
+        .dark-theme .welcome-card { border-color: #45454a; background: linear-gradient(110deg,#202023,#151517); }
+        .dark-theme .welcome-copy strong { color: #f4f4f5; }
+        .dark-theme .welcome-copy span, .dark-theme .welcome-dismiss { color: #a1a1aa; }
         .compact-ui .overview-card { padding: 8px 11px; }
         .compact-ui .schedule-card .day-block { min-height: 104px; padding: 7px; }
         .compact-ui .table-apple td { padding-top: 8px !important; padding-bottom: 8px !important; }
@@ -348,8 +354,8 @@
         .access-password-details summary { color: var(--brand-color); cursor: pointer; font-size: .88rem; font-weight: 650; }
         .access-password-form { display: grid; gap: 8px; margin-top: 9px; }
         .access-password-form .form-control { min-width: 0; color: var(--text-color); background: var(--card-bg); border-color: var(--card-border); }
-        .dark-theme .launcher-settings-panel { background-color: #1b2b43; }
-        .dark-theme .launcher-icon:hover { background: #26354b; }
+        .dark-theme .launcher-settings-panel { background-color: #202023; }
+        .dark-theme .launcher-icon:hover { background: #27272a; }
         @media (max-width: 900px) {
             .access-person-card { grid-template-columns: minmax(0,1fr) minmax(0,2fr); }
             .access-person-identity { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; padding: 0; }
@@ -934,7 +940,7 @@
             body.classList.toggle('dark-theme', theme === 'dark');
             root.dataset.theme = theme;
             const themeMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeMeta) themeMeta.content = theme === 'dark' ? '#111827' : '#f3f6fb';
+            if (themeMeta) themeMeta.content = theme === 'dark' ? '#09090b' : '#f3f6fb';
             if (themeIcon) themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
             const themeSelect = document.getElementById('preferredTheme');
             if (themeSelect) themeSelect.value = theme;

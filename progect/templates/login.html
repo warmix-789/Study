@@ -20,19 +20,25 @@
             --accent: #3978e8;
             --accent-hover: #2866d4;
             --focus: rgba(57,120,232,.18);
+            --accent-foreground: #fff;
+            --ambient-glow: rgba(88,143,237,.13);
+            --accent-shadow: rgba(57,120,232,.2);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
         :root[data-theme="dark"] {
             color-scheme: dark;
-            --page-bg: #111827;
-            --surface: rgba(25,36,54,.96);
-            --text: #f0f4fb;
-            --muted: #aab7ca;
-            --line: #344258;
-            --field: #172337;
-            --accent: #72a5ff;
-            --accent-hover: #8cb6ff;
-            --focus: rgba(114,165,255,.2);
+            --page-bg: #09090b;
+            --surface: rgba(23,23,25,.98);
+            --text: #f4f4f5;
+            --muted: #a1a1aa;
+            --line: #303034;
+            --field: #18181b;
+            --accent: #d4d4d8;
+            --accent-hover: #f4f4f5;
+            --focus: rgba(212,212,216,.2);
+            --accent-foreground: #18181b;
+            --ambient-glow: rgba(255,255,255,.025);
+            --accent-shadow: rgba(0,0,0,.35);
         }
         * { box-sizing: border-box; }
         body {
@@ -40,7 +46,7 @@
             margin: 0; display: grid; place-items: center;
             padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
             color: var(--text);
-            background: radial-gradient(ellipse at 14% 8%, rgba(88,143,237,.13), transparent 38%), var(--page-bg);
+            background: radial-gradient(ellipse at 14% 8%, var(--ambient-glow), transparent 38%), var(--page-bg);
             transition: background-color .2s ease, color .2s ease;
         }
         .auth-card {
@@ -54,6 +60,9 @@
             border-radius: 15px; color: #fff; background: linear-gradient(145deg, #5e9bfa, #3470dc);
             box-shadow: 0 8px 20px rgba(57,120,232,.22);
         }
+        :root[data-theme="dark"] .brand-mark { background: linear-gradient(145deg,#52525b,#27272a); box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+        :root[data-theme="dark"] .auth-card { box-shadow: 0 18px 55px rgba(0,0,0,.38); }
+        :root[data-theme="dark"] .submit { box-shadow: 0 8px 20px var(--accent-shadow); }
         .brand-mark svg { width: 23px; height: 23px; }
         .brand-name { margin: 0; font-size: .98rem; font-weight: 750; letter-spacing: -.02em; }
         .brand-caption { margin: 2px 0 0; color: var(--muted); font-size: .78rem; }
@@ -88,8 +97,8 @@
         .help { margin: 20px 0 0; color: var(--muted); text-align: center; font-size: .84rem; line-height: 1.55; }
         .demo-note { display: flex; flex-direction: column; gap: 3px; margin: -8px 0 19px; padding: 11px 13px; border: 1px solid #cfe0fb; border-radius: 12px; background: #edf4ff; color: #36547e; font-size: .82rem; line-height: 1.4; }
         .demo-note strong { color: #244879; }
-        :root[data-theme="dark"] .demo-note { border-color: #385580; background: #1b2b43; color: #c6d9fa; }
-        :root[data-theme="dark"] .demo-note strong { color: #e5efff; }
+        :root[data-theme="dark"] .demo-note { border-color: #45454a; background: #202023; color: #d4d4d8; }
+        :root[data-theme="dark"] .demo-note strong { color: #f4f4f5; }
         @media (max-width: 360px) { .auth-card { padding: 24px 20px; border-radius: 22px; } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
     </style>
