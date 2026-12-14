@@ -8,7 +8,10 @@ class Employee(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, index=True)
     role = Column(String, default="Сотрудник")
-    schedule = Column(String, default="Д Д Н Н В В В Д Д Н Н В В В Д Д Н Н В В В Д Д Н Н В В В Д Д") 
+    position = Column(String(100), nullable=False, default="Упаковщица")
+    can_edit_profile = Column(Boolean, nullable=False, default=True)
+    can_request_leave = Column(Boolean, nullable=False, default=True)
+    schedule = Column(String, default="Д Д Н Н В В В Д Д Н Н В В В Д Д Н Н В В В Д Д Н Н В В В Д Д")
     phone = Column(String, nullable=True)
     email = Column(String, nullable=True)
     username = Column(String, unique=True, index=True)
@@ -19,6 +22,25 @@ class Employee(Base):
 
     leave_requests = relationship("LeaveRequest", back_populates="employee")
     notifications = relationship("Notification", back_populates="employee")
+    preferences = relationship(
+        "EmployeePreference",
+        back_populates="employee",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+
+class EmployeePreference(Base):
+    __tablename__ = "employee_preferences"
+
+    id = Column(Integer, primary_key=True, index=True)
+    employee_id = Column(Integer, ForeignKey("employees.id"), nullable=False, unique=True)
+    theme = Column(String(12), nullable=False, default="light")
+    calendar_view = Column(String(12), nullable=False, default="week")
+    compact_schedule = Column(Boolean, nullable=False, default=False)
+    notify_shift_changes = Column(Boolean, nullable=False, default=True)
+    notify_leave_updates = Column(Boolean, nullable=False, default=True)
+    shift_reminders = Column(Boolean, nullable=False, default=True)
+    employee = relationship("Employee", back_populates="preferences")
 
 class LeaveRequest(Base):
     __tablename__ = "leave_requests"
