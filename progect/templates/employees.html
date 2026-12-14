@@ -68,7 +68,11 @@
         .dark-theme .bg-light { background-color: #18181b !important; }
         .dark-theme .text-dark { color: #f4f4f5 !important; }
         .dark-theme .btn-light { background-color: #303034; color: #f4f4f5; border-color: #45454a; }
-        .dark-theme .text-muted { color: #a1a1aa !important; }
+        .dark-theme .text-muted { color: #b4b4bc !important; }
+        .dark-theme .text-secondary, .dark-theme .form-text, .dark-theme .text-body-secondary { color: #b4b4bc !important; }
+        .dark-theme .btn-outline-secondary { color: #c4c4cc !important; border-color: #62626a !important; }
+        .dark-theme .btn-outline-secondary:hover { color: #fafafa !important; background-color: #303034 !important; border-color: #7a7a82 !important; }
+        .dark-theme .dropdown-menu { --bs-dropdown-color: var(--text-color); --bs-dropdown-link-color: var(--text-color); --bs-dropdown-link-hover-color: #fff; --bs-dropdown-link-hover-bg: #303034; --bs-dropdown-header-color: var(--muted-color); }
         .dark-theme .btn-primary { color: #111113 !important; background-color: #e4e4e7 !important; border-color: #e4e4e7 !important; }
         .dark-theme .btn-primary:hover { background-color: #fafafa !important; border-color: #fafafa !important; }
         .dark-theme .btn-outline-primary { color: #d4d4d8 !important; border-color: #52525b !important; }
@@ -189,7 +193,9 @@
         .leave-requests-widget { border-left: 4px solid #c49a40 !important; background: var(--card-bg) !important; }
         .leave-requests-widget h5 { color: var(--text-color) !important; }
         .dark-theme .leave-requests-widget { border-left-color: #a98a4d !important; }
-        .dark-theme .overview-card small { color: #a7abb4; }
+        .dark-theme .overview-card small { color: #b4b4bc; }
+        .dark-theme .swipe-hint { color: #b4b4bc; }
+        .dark-theme .alert-info { color: #e4e4e7; background: #202023; border-color: #45454a !important; }
         @media (max-width: 900px) { .overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .overview-card { padding: 11px; gap: 8px; } .overview-icon { width: 36px; height: 36px; flex-basis: 36px; } }
         @media (max-width: 560px) { .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .overview-card:last-child { grid-column: 1 / -1; } .overview-card { border-radius: 15px; } }
         @media (hover: none) { .day-block:hover { transform: none; box-shadow: none; } }

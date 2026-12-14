@@ -134,6 +134,7 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertIn('class="launcher-tools"'.encode(), response.content)
         self.assertIn('data-calendar-start="'.encode(), response.content)
         self.assertIn('id="backToLauncher"'.encode(), response.content)
+        self.assertIn('.dark-theme .form-text'.encode(), response.content)
         self.assertNotIn('management-toolbar'.encode(), response.content)
 
     def test_preferences_are_saved_per_employee_and_applied(self):
