@@ -394,6 +394,7 @@ def login_user(
     return redirect
 
 
+
 @app.get("/logout")
 def logout():
     response = RedirectResponse(url="/login", status_code=303)
