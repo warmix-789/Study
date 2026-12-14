@@ -70,6 +70,7 @@
         .dark-theme .btn-light { background-color: #303034; color: #f4f4f5; border-color: #45454a; }
         .dark-theme .text-muted { color: #b4b4bc !important; }
         .dark-theme .text-secondary, .dark-theme .form-text, .dark-theme .text-body-secondary { color: #b4b4bc !important; }
+        .dark-theme .btn-close { filter: invert(1) grayscale(100%) brightness(190%); }
         .dark-theme .btn-outline-secondary { color: #c4c4cc !important; border-color: #62626a !important; }
         .dark-theme .btn-outline-secondary:hover { color: #fafafa !important; background-color: #303034 !important; border-color: #7a7a82 !important; }
         .dark-theme .dropdown-menu { --bs-dropdown-color: var(--text-color); --bs-dropdown-link-color: var(--text-color); --bs-dropdown-link-hover-color: #fff; --bs-dropdown-link-hover-bg: #303034; --bs-dropdown-header-color: var(--muted-color); }
@@ -349,6 +350,37 @@
         .block-edit-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 11px 14px; border: 1px solid var(--card-border); border-radius: 16px; background: var(--card-bg); color: var(--muted-color); font-size: .82rem; }
         .block-edit-toolbar > div { display: flex; gap: 8px; flex: 0 0 auto; }
         .block-edit-toolbar[hidden] { display: none; }
+        .shift-editor-dialog, .cycle-editor-dialog { width: min(440px, calc(100vw - 24px)); max-width: none; }
+        .shift-editor-modal, .cycle-editor-modal { padding: 22px; border: 1px solid var(--card-border); border-radius: 24px; background: var(--card-bg); color: var(--text-color); box-shadow: 0 24px 70px rgba(0,0,0,.28); }
+        .shift-editor-header, .cycle-editor-header { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 20px; }
+        .shift-editor-header .btn-close, .cycle-editor-header .btn-close { flex: 0 0 auto; margin-left: auto; }
+        .shift-editor-icon { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border-radius: 15px; background: color-mix(in srgb,var(--brand-color) 12%,var(--card-bg)); color: var(--brand-strong); font-size: 1.45rem; }
+        .shift-editor-eyebrow { display: block; margin-bottom: 4px; color: var(--muted-color); font-size: .63rem; font-weight: 800; letter-spacing: .1em; }
+        .shift-editor-title { margin: 0; color: var(--text-color); font-size: 1.12rem; font-weight: 800; }
+        .shift-editor-date { margin-top: 4px; color: var(--muted-color); font-size: .83rem; }
+        .shift-choice-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+        .shift-choice { position: relative; min-width: 0; margin: 0; cursor: pointer; }
+        .shift-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .shift-choice-card { display: flex; min-height: 58px; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid var(--card-border); border-radius: 15px; background: var(--bg-color); color: var(--text-color); font-size: .84rem; font-weight: 650; transition: border-color .16s ease, background-color .16s ease, transform .16s ease; }
+        .shift-choice:hover .shift-choice-card { transform: translateY(-1px); border-color: color-mix(in srgb,var(--brand-color) 55%,var(--card-border)); }
+        .shift-choice.is-selected .shift-choice-card { border-color: var(--brand-color); background: color-mix(in srgb,var(--brand-color) 11%,var(--card-bg)); box-shadow: 0 0 0 2px color-mix(in srgb,var(--brand-color) 12%,transparent); }
+        .shift-choice input:focus-visible + .shift-choice-card { outline: 3px solid var(--brand-color); outline-offset: 2px; }
+        .shift-choice-icon { font-size: 1.05rem; }
+        .custom-shift-hours { margin-top: 14px; padding: 13px; border: 1px solid var(--card-border); border-radius: 15px; background: color-mix(in srgb,var(--card-bg) 82%,var(--bg-color)); }
+        .custom-shift-hours[hidden] { display: none; }
+        .shift-editor-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+        .shift-editor-actions .btn { min-height: 43px; padding-inline: 16px; }
+        .cycle-editor-header { margin-bottom: 18px; }
+        .cycle-pattern-presets { display: flex; gap: 7px; margin-bottom: 9px; }
+        .cycle-pattern-preset { min-height: 34px; padding: 0 12px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--bg-color); color: var(--text-color); font: inherit; font-size: .78rem; font-weight: 700; }
+        .cycle-pattern-preset:hover { border-color: var(--brand-color); }
+        .cycle-pattern-input { min-height: 46px; font-size: 1rem; font-weight: 700; letter-spacing: .04em; }
+        .cycle-editor-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+        @media (max-width: 560px) {
+            .shift-editor-modal, .cycle-editor-modal { padding: 18px; border-radius: 21px; }
+            .shift-editor-actions .btn { flex: 1; padding-inline: 10px; }
+            .cycle-editor-fields { grid-template-columns: 1fr; }
+        }
         @media (max-width: 560px) {
             .app-launcher.has-launcher-tools { grid-template-columns: minmax(0,1fr); row-gap: 12px; }
             .has-launcher-tools .launcher-grid, .has-launcher-tools .launcher-tools { grid-column: 1; grid-row: auto; }
@@ -461,6 +493,7 @@
                 </div>
                 <div id="launcherGrid" class="launcher-grid">
                     <button type="button" class="launcher-icon" data-app-icon="schedule" data-scroll-target="#scheduleWidget"><span class="launcher-glyph glyph-blue">🗓️</span><span class="launcher-label">График</span></button>
+                    <button type="button" class="launcher-icon" data-app-icon="my-schedule" data-modal-target="#myScheduleModal"><span class="launcher-glyph glyph-indigo">✎</span><span class="launcher-label">Мой график</span></button>
                     {% if staffing_summary %}<button type="button" class="launcher-icon" data-app-icon="staffing" data-scroll-target="#staffingSummary"><span class="launcher-glyph glyph-teal">👥</span><span class="launcher-label">Состав смены</span></button>{% endif %}
                     {% if pending_requests %}<button type="button" class="launcher-icon" data-app-icon="requests" data-scroll-target="#leaveRequestsWidget"><span class="launcher-glyph glyph-orange">📩</span><span class="launcher-label">Заявки</span><span class="launcher-count">{{ pending_requests|length }}</span></button>{% endif %}
                     {% if current_user.role in ['Админ', 'Менеджер'] %}<button type="button" class="launcher-icon" data-app-icon="add-employee" data-modal-target="#addEmployeeModal"><span class="launcher-glyph glyph-green">➕</span><span class="launcher-label">Сотрудник</span></button>
@@ -661,7 +694,7 @@
                                             <span class="day-weekday" data-weekday-label aria-hidden="true"></span>
                                             {% if status in ['Р', 'Д'] %}
                                                 <span class="badge shift-chip shift-day w-100 mb-2 rounded-pill">День</span>
-                                            {% elif status in ['8', '11', '22'] %}
+                                            {% elif status in ['0', '8', '11', '22'] or status|float > 0 %}
                                                 <span class="badge shift-chip shift-hours w-100 mb-2 rounded-pill">{{ status }} ч</span>
                                             {% elif status == 'Н' %}
                                                 <span class="badge shift-chip shift-night w-100 mb-2 rounded-pill">Ночь</span>
@@ -674,8 +707,8 @@
                                             {% endif %}
                                         </div>
                                         <div class="day-actions mt-auto pt-1">
-                                            {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
-                                                <button type="button" class="btn btn-sm btn-light border apple-btn w-100 edit-shift-trigger" aria-label="Изменить смену: {{ emp.name }}, {{ days[i] }}" title="Изменить смену" data-emp-id="{{ emp.id }}" data-employee-name="{{ emp.name }}" data-day-index="{{ i }}" data-day-label="{{ days[i] }}" data-current-shift="{{ status }}" data-bs-toggle="modal" data-bs-target="#editShiftModal">⚙️</button>
+                                            {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] or (current_user.id == emp.id and status != 'О') %}
+                                                <button type="button" class="btn btn-sm btn-light border apple-btn w-100 edit-shift-trigger" aria-label="Изменить смену: {{ emp.name }}, {{ days[i] }}" title="Изменить смену" data-emp-id="{{ emp.id }}" data-employee-name="{{ emp.name }}" data-day-index="{{ i }}" data-day-label="{{ days[i] }}" data-current-shift="{{ status }}" data-bs-toggle="modal" data-bs-target="#editShiftModal">✎</button>
                                             {% endif %}
                                             {% if status in ['Р', 'Д', 'Н', '8', '11', '22'] and ((current_user.id == emp.id and current_user.can_request_leave) or current_user.role in ['Админ', 'Менеджер', 'Оператор']) %}
                                                 <form action="/request-leave/{{ emp.id }}/{{ i }}" method="post" class="m-0 leave-form">
@@ -804,30 +837,64 @@
         </div>
     </div>
 
-    {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
     <div class="modal fade" id="editShiftModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content apple-card border-0 p-3 position-relative">
-                <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Закрыть"></button>
-                <h6 class="fw-bold text-center mt-2 mb-1">Изменить смену</h6>
-                <p id="editShiftLabel" class="text-muted small text-center mb-3"></p>
+        <div class="modal-dialog modal-dialog-centered shift-editor-dialog">
+            <div class="modal-content apple-card shift-editor-modal">
+                <div class="shift-editor-header">
+                    <span class="shift-editor-icon" aria-hidden="true">◷</span>
+                    <div class="min-w-0"><span class="shift-editor-eyebrow">ИЗМЕНЕНИЕ ГРАФИКА</span><h5 class="shift-editor-title">Настроить смену</h5><p id="editShiftLabel" class="shift-editor-date mb-0"></p></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
                 <form id="editShiftForm" action="#" method="post">
-                    <select id="editShiftValue" name="new_shift" class="form-select rounded-4 mb-3">
-                        <option value="22">22 часа</option>
-                        <option value="11">11 часов</option>
-                        <option value="8">8 часов</option>
-                        <option value="0">0 часов</option>
-                        <option value="Д">Дневная смена</option>
-                        <option value="Н">Ночная смена</option>
-                        <option value="В">Выходной</option>
-                        <option value="О">Отгул / отпуск</option>
-                    </select>
-                    <button type="submit" class="btn btn-primary apple-btn w-100 py-2">Сохранить</button>
+                    <div class="shift-choice-grid" role="radiogroup" aria-label="Выберите смену">
+                        <label class="shift-choice"><input type="radio" name="shift_choice" value="Д"><span class="shift-choice-card"><span class="shift-choice-icon">☀️</span><span>Дневная</span></span></label>
+                        <label class="shift-choice"><input type="radio" name="shift_choice" value="Н"><span class="shift-choice-card"><span class="shift-choice-icon">🌙</span><span>Ночная</span></span></label>
+                        <label class="shift-choice"><input type="radio" name="shift_choice" value="hours"><span class="shift-choice-card"><span class="shift-choice-icon">◷</span><span>Свои часы</span></span></label>
+                        <label class="shift-choice"><input type="radio" name="shift_choice" value="В"><span class="shift-choice-card"><span class="shift-choice-icon">☁️</span><span>Выходной</span></span></label>
+                        {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
+                        <label class="shift-choice"><input type="radio" name="shift_choice" value="О"><span class="shift-choice-card"><span class="shift-choice-icon">✦</span><span>Отгул</span></span></label>
+                        <label class="shift-choice"><input type="radio" name="shift_choice" value="0"><span class="shift-choice-card"><span class="shift-choice-icon">—</span><span>0 часов</span></span></label>
+                        {% endif %}
+                    </div>
+                    <div id="customShiftHoursGroup" class="custom-shift-hours" hidden>
+                        <label for="customShiftHours" class="form-label">Продолжительность смены</label>
+                        <div class="input-group"><input id="customShiftHours" type="number" class="form-control" min="1" max="24" step="0.5" inputmode="decimal" placeholder="Например, 8"><span class="input-group-text">ч</span></div>
+                        <div class="form-text">Можно указать от 1 до 24 часов.</div>
+                    </div>
+                    <input id="editShiftValue" type="hidden" name="new_shift" value="">
+                    <div class="shift-editor-actions"><button type="button" class="btn btn-outline-secondary apple-btn" data-bs-dismiss="modal">Отмена</button><button type="submit" class="btn btn-primary apple-btn">Сохранить смену</button></div>
                 </form>
             </div>
         </div>
     </div>
-    {% endif %}
+
+    <div class="modal fade" id="myScheduleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered cycle-editor-dialog">
+            <div class="modal-content apple-card cycle-editor-modal">
+                <div class="cycle-editor-header">
+                    <div><span class="shift-editor-eyebrow">ВАШ РАСПИСАНИЕ</span><h5 class="shift-editor-title">Настроить мой график</h5><p class="text-muted small mb-0">Цикл начнёт действовать с выбранной даты до конца месяца.</p></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <form action="/my-schedule-pattern" method="post" id="mySchedulePatternForm">
+                    <label for="schedulePattern" class="form-label fw-semibold">Повторяющийся цикл</label>
+                    <div class="cycle-pattern-presets" aria-label="Частые циклы">
+                        <button type="button" class="cycle-pattern-preset" data-pattern-preset="2/2">2 / 2</button>
+                        <button type="button" class="cycle-pattern-preset" data-pattern-preset="3/3">3 / 3</button>
+                        <button type="button" class="cycle-pattern-preset" data-pattern-preset="5/2">5 / 2</button>
+                    </div>
+                    <input id="schedulePattern" name="pattern" class="form-control cycle-pattern-input" inputmode="numeric" pattern="[0-9]{1,2}\s*/\s*[0-9]{1,2}" placeholder="Например, 3/3" maxlength="5" required>
+                    <div class="form-text mb-3">Сначала рабочие дни, затем выходные. Например, 3/3 — три рабочих и три выходных.</div>
+                    <div class="cycle-editor-fields">
+                        <div><label for="patternStartDate" class="form-label">Начать цикл с</label><input id="patternStartDate" type="date" name="start_date" class="form-control" min="{{ calendar_first_day }}" max="{{ calendar_last_day }}" value="{{ pattern_start_date }}" required></div>
+                        <div><label for="patternShiftKind" class="form-label">Рабочая смена</label><select id="patternShiftKind" name="shift_kind" class="form-select"><option value="day">Дневная</option><option value="night">Ночная</option><option value="hours">Указать часы</option></select></div>
+                    </div>
+                    <div id="patternHoursGroup" class="custom-shift-hours" hidden><label for="patternHours" class="form-label">Часов в рабочий день</label><div class="input-group"><input id="patternHours" name="custom_hours" type="number" class="form-control" min="1" max="24" step="0.5" inputmode="decimal" placeholder="Например, 8"><span class="input-group-text">ч</span></div></div>
+                    <p class="form-text mt-3 mb-0">Утверждённые отгулы останутся без изменений. До выбранной даты график не изменится.</p>
+                    <div class="shift-editor-actions"><button type="button" class="btn btn-outline-secondary apple-btn" data-bs-dismiss="modal">Отмена</button><button type="submit" class="btn btn-primary apple-btn">Сохранить график</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <!-- Создание профиля: должность и уровень доступа задаются раздельно. -->
     {% if current_user.role in ['Админ', 'Менеджер'] %}
@@ -997,7 +1064,7 @@
             window.addEventListener('scroll', updateLauncherReturn, { passive: true });
             updateLauncherReturn();
         }
-        const defaultIconOrder = ['schedule', 'staffing', 'requests', 'add-employee', 'add-list', 'access', 'settings', 'profile'];
+        const defaultIconOrder = ['schedule', 'my-schedule', 'staffing', 'requests', 'add-employee', 'add-list', 'access', 'settings', 'profile'];
         const launcherIcons = () => launcherGrid ? [...launcherGrid.querySelectorAll('.launcher-icon')] : [];
         const saveIconOrder = () => savePreference({
             dashboard_layout: JSON.stringify(launcherIcons().map((icon) => icon.dataset.appIcon))
@@ -1431,6 +1498,23 @@
         });
 
         const editShiftForm = document.getElementById('editShiftForm');
+        const shiftChoiceInputs = [...document.querySelectorAll('[name="shift_choice"]')];
+        const customShiftHoursGroup = document.getElementById('customShiftHoursGroup');
+        const customShiftHours = document.getElementById('customShiftHours');
+        const editShiftValue = document.getElementById('editShiftValue');
+        const syncShiftChoice = () => {
+            const selected = shiftChoiceInputs.find((input) => input.checked)?.value || 'В';
+            const custom = selected === 'hours';
+            if (customShiftHoursGroup) customShiftHoursGroup.hidden = !custom;
+            if (customShiftHours) {
+                customShiftHours.required = custom;
+                customShiftHours.disabled = !custom;
+            }
+            if (editShiftValue) editShiftValue.value = custom ? (customShiftHours?.value || '') : selected;
+            shiftChoiceInputs.forEach((input) => input.closest('.shift-choice')?.classList.toggle('is-selected', input.checked));
+        };
+        shiftChoiceInputs.forEach((input) => input.addEventListener('change', syncShiftChoice));
+        customShiftHours?.addEventListener('input', syncShiftChoice);
         if (editShiftForm) {
             document.addEventListener('click', (event) => {
                 const button = event.target.closest('.edit-shift-trigger');
@@ -1438,11 +1522,31 @@
                 const data = button.dataset;
                 editShiftForm.action = `/update-shift/${encodeURIComponent(data.empId)}/${encodeURIComponent(data.dayIndex)}`;
                 document.getElementById('editShiftLabel').textContent = `${data.employeeName} — ${data.dayLabel}`;
-                const select = document.getElementById('editShiftValue');
                 const current = data.currentShift === 'Р' ? 'Д' : data.currentShift;
-                select.value = [...select.options].some((option) => option.value === current) ? current : 'В';
+                const knownChoice = shiftChoiceInputs.some((input) => input.value === current);
+                const selectedValue = knownChoice ? current : 'hours';
+                shiftChoiceInputs.forEach((input) => { input.checked = input.value === selectedValue; });
+                if (customShiftHours) { const numericShift = Number(current); customShiftHours.value = selectedValue === 'hours' && Number.isFinite(numericShift) && numericShift > 0 ? String(numericShift) : ''; }
+                syncShiftChoice();
             });
         }
+        const patternPresets = [...document.querySelectorAll('[data-pattern-preset]')];
+        const schedulePattern = document.getElementById('schedulePattern');
+        const patternShiftKind = document.getElementById('patternShiftKind');
+        const patternHoursGroup = document.getElementById('patternHoursGroup');
+        const patternHours = document.getElementById('patternHours');
+        patternPresets.forEach((preset) => preset.addEventListener('click', () => {
+            if (schedulePattern) schedulePattern.value = preset.dataset.patternPreset || '';
+            patternPresets.forEach((button) => button.classList.toggle('is-selected', button === preset));
+            schedulePattern?.focus();
+        }));
+        const syncPatternHours = () => {
+            const custom = patternShiftKind?.value === 'hours';
+            if (patternHoursGroup) patternHoursGroup.hidden = !custom;
+            if (patternHours) { patternHours.required = custom; patternHours.disabled = !custom; }
+        };
+        patternShiftKind?.addEventListener('change', syncPatternHours);
+        syncPatternHours();
 
         const bulkRows = document.getElementById('bulkEmployeeRows');
         const addBulkRow = document.getElementById('addEmployeeRow');

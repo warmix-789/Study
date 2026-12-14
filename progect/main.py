@@ -206,7 +206,7 @@ SCHEDULE_TEMPLATES = {
     "2_2_night": ["Н", "Н", "В", "В"],
 }
 DASHBOARD_ICON_ORDER = (
-    "schedule", "staffing", "requests", "add-employee", "add-list", "access", "settings", "profile",
+    "schedule", "my-schedule", "staffing", "requests", "add-employee", "add-list", "access", "settings", "profile",
 )
 DASHBOARD_WIDGET_ORDER = (
     "welcome", "notice", "today", "leave-requests", "overview",
@@ -592,6 +592,7 @@ def get_employees_page(
             "summary_date_label": selected_date.strftime("%d.%m.%Y"),
             "calendar_first_day": date(CALENDAR_YEAR, CALENDAR_MONTH, 1).isoformat(),
             "calendar_last_day": date(CALENDAR_YEAR, CALENDAR_MONTH, len(DAYS)).isoformat(),
+            "pattern_start_date": date(CALENDAR_YEAR, CALENDAR_MONTH, TODAY_INDEX + 1).isoformat(),
             "preferences": user_preferences,
             "dashboard_order": normalize_dashboard_order(user_preferences.dashboard_layout, DASHBOARD_ICON_ORDER),
             "dashboard_widget_order": normalize_dashboard_order(user_preferences.dashboard_widget_layout, DASHBOARD_WIDGET_ORDER),
@@ -601,6 +602,7 @@ def get_employees_page(
                 "leave-sent": "Заявка на отгул отправлена.",
                 "leave-processed": "Заявка обработана, сотрудник получит уведомление.",
                 "schedule-saved": "Изменения графика сохранены.",
+                "my-schedule-saved": "Ваш график обновлён.",
                 "profile-saved": "Профиль обновлён.",
                 "password-reset": "Пароль сотрудника обновлён.",
                 "preferences-saved": "Настройки интерфейса сохранены.",
@@ -797,6 +799,64 @@ def apply_template(
     return RedirectResponse(url="/?notice=schedule-saved", status_code=303)
 
 
+def normalize_hours_input(value: str) -> str:
+    raw_value = str(value or "").strip().replace(",", ".")
+    if not re.fullmatch(r"\d{1,2}(?:\.\d{1,2})?", raw_value):
+        raise HTTPException(400, detail="Введите количество часов числом от 1 до 24.")
+    try:
+        hours = float(raw_value)
+    except ValueError:
+        raise HTTPException(400, detail="Введите корректное количество часов.")
+    if not 1 <= hours <= 24:
+        raise HTTPException(400, detail="Смена должна быть от 1 до 24 часов.")
+    return f"{hours:g}"
+
+
+@app.post("/my-schedule-pattern")
+def update_my_schedule_pattern(
+    pattern: str = Form(...),
+    start_date: str = Form(...),
+    shift_kind: str = Form(...),
+    custom_hours: str = Form(""),
+    current_user: Optional[models.Employee] = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not current_user:
+        return RedirectResponse(url="/login", status_code=303)
+    match = re.fullmatch(r"(\d{1,2})\s*/\s*(\d{1,2})", pattern.strip())
+    if not match:
+        raise HTTPException(400, detail="Укажите цикл в формате 2/2, 3/3 или 5/2.")
+    work_days, rest_days = map(int, match.groups())
+    if not 1 <= work_days <= 31 or not 1 <= rest_days <= 31:
+        raise HTTPException(400, detail="Рабочие и выходные блоки должны быть от 1 до 31 дня.")
+    try:
+        anchor_date = date.fromisoformat(start_date)
+    except (TypeError, ValueError):
+        raise HTTPException(400, detail="Выберите дату начала цикла.")
+    if anchor_date.year != CALENDAR_YEAR or anchor_date.month != CALENDAR_MONTH:
+        raise HTTPException(400, detail="Дата начала должна быть в отображаемом месяце.")
+    if shift_kind == "day":
+        work_shift = "Д"
+    elif shift_kind == "night":
+        work_shift = "Н"
+    elif shift_kind == "hours":
+        work_shift = normalize_hours_input(custom_hours)
+    else:
+        raise HTTPException(400, detail="Выберите тип смены.")
+
+    employee = current_user
+    schedule = employee_shifts(employee)
+    cycle_length = work_days + rest_days
+    for day_index in range(anchor_date.day - 1, len(DAYS)):
+        if schedule[day_index] == "О":
+            continue
+        cycle_position = (day_index + 1 - anchor_date.day) % cycle_length
+        schedule[day_index] = work_shift if cycle_position < work_days else "В"
+    employee.schedule = " ".join(schedule)
+    db.commit()
+    return RedirectResponse(url="/?notice=my-schedule-saved", status_code=303)
+
+
 @app.post("/update-shift/{emp_id}/{day_index}")
 def update_shift(
     emp_id: int,
@@ -805,15 +865,25 @@ def update_shift(
     current_user: Optional[models.Employee] = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    require_manager(current_user)
+    if not current_user:
+        raise HTTPException(401, detail="Необходимо войти в систему.")
+    is_manager = current_user.role in MANAGEMENT_ROLES
+    if not is_manager and current_user.id != emp_id:
+        raise HTTPException(403, detail="Сотрудник может менять только собственный график.")
     employee = db.query(models.Employee).filter_by(id=emp_id).first()
     if not employee:
         raise HTTPException(404, detail="Сотрудник не найден.")
     schedule = employee_shifts(employee)
     allowed_shifts = {"22", "11", "8", "0", "Д", "Н", "В", "О"}
-    if not 0 <= day_index < len(DAYS) or new_shift not in allowed_shifts:
-        raise HTTPException(400, detail="Некорректная смена или дата.")
+    if not 0 <= day_index < len(DAYS):
+        raise HTTPException(400, detail="Некорректная дата.")
+    if new_shift not in allowed_shifts:
+        new_shift = normalize_hours_input(new_shift)
+    if new_shift == "О" and not is_manager:
+        raise HTTPException(403, detail="Отгул должен быть подтверждён руководителем.")
     old_shift = schedule[day_index]
+    if old_shift == "О" and not is_manager:
+        raise HTTPException(403, detail="Утверждённый отгул нельзя изменить самостоятельно.")
     schedule[day_index] = new_shift
     employee.schedule = " ".join(schedule)
     if old_shift != new_shift:

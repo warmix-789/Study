@@ -135,6 +135,8 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertIn('class="launcher-tools"'.encode(), response.content)
         self.assertIn('data-calendar-start="'.encode(), response.content)
         self.assertIn('id="backToLauncher"'.encode(), response.content)
+        self.assertIn('id="myScheduleModal"'.encode(), response.content)
+        self.assertIn('data-app-icon="my-schedule"'.encode(), response.content)
         self.assertIn('.dark-theme .form-text'.encode(), response.content)
         self.assertNotIn('management-toolbar'.encode(), response.content)
 
@@ -147,6 +149,62 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertEqual(summary["counts"]["Дневная"], 12)
         self.assertEqual(len(summary["groups"]["Дневная"]), 12)
         self.assertIn("Сотрудник 12", summary["groups"]["Дневная"])
+
+    def test_employee_can_edit_only_their_own_shift_and_enter_custom_hours(self):
+        self._login(self.client, "worker_test")
+        day_index = main.TODAY_INDEX
+        saved = self.client.post(
+            f"/update-shift/{self.worker_id}/{day_index}",
+            data={"new_shift": "10.5"},
+        )
+        self.assertEqual(saved.status_code, 303)
+        with SessionLocal() as db:
+            worker = db.query(models.Employee).filter_by(id=self.worker_id).one()
+            self.assertEqual(worker.schedule.split()[day_index], "10.5")
+        denied = self.client.post(
+            f"/update-shift/{self.manager_id}/{day_index}",
+            data={"new_shift": "8"},
+        )
+        self.assertEqual(denied.status_code, 403)
+
+    def test_employee_can_apply_a_repeating_cycle_to_their_own_future_schedule(self):
+        with SessionLocal() as db:
+            worker = db.query(models.Employee).filter_by(id=self.worker_id).one()
+            shifts = ["В"] * len(main.DAYS)
+            shifts[min(4, len(shifts) - 1)] = "О"
+            worker.schedule = " ".join(shifts)
+            db.commit()
+        self._login(self.client, "worker_test")
+        leave_day = min(4, len(main.DAYS) - 1)
+        self.assertEqual(
+            self.client.post(
+                f"/update-shift/{self.worker_id}/{leave_day}",
+                data={"new_shift": "Д"},
+            ).status_code,
+            403,
+        )
+        response = self.client.post(
+            "/my-schedule-pattern",
+            data={
+                "pattern": "3/3",
+                "start_date": f"{main.CALENDAR_YEAR}-{main.CALENDAR_MONTH:02d}-01",
+                "shift_kind": "hours",
+                "custom_hours": "10.5",
+            },
+        )
+        self.assertEqual(response.status_code, 303)
+        with SessionLocal() as db:
+            worker = db.query(models.Employee).filter_by(id=self.worker_id).one()
+            shifts = worker.schedule.split()
+            self.assertEqual(shifts[:3], ["10.5"] * 3)
+            self.assertEqual(shifts[3], "В")
+            self.assertEqual(shifts[4], "О")
+            self.assertEqual(shifts[5], "В")
+            self.assertEqual(shifts[6], "10.5")
+        self.assertEqual(
+            self.client.post("/my-schedule-pattern", data={"pattern": "999/0", "start_date": "bad", "shift_kind": "day"}).status_code,
+            400,
+        )
 
     def test_preferences_are_saved_per_employee_and_applied(self):
         self._login(self.client, "worker_test")
