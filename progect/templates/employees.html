@@ -856,14 +856,13 @@
                     <div class="shift-choice-grid" role="radiogroup" aria-label="Выберите смену">
                         <label class="shift-choice"><input type="radio" name="shift_choice" value="Д"><span class="shift-choice-card"><span class="shift-choice-icon">☀️</span><span>Дневная</span></span></label>
                         <label class="shift-choice"><input type="radio" name="shift_choice" value="Н"><span class="shift-choice-card"><span class="shift-choice-icon">🌙</span><span>Ночная</span></span></label>
-                        <label class="shift-choice"><input type="radio" name="shift_choice" value="hours"><span class="shift-choice-card"><span class="shift-choice-icon">◷</span><span>Свои часы</span></span></label>
                         <label class="shift-choice"><input type="radio" name="shift_choice" value="В"><span class="shift-choice-card"><span class="shift-choice-icon">☁️</span><span>Выходной</span></span></label>
                         {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
                         <label class="shift-choice"><input type="radio" name="shift_choice" value="О"><span class="shift-choice-card"><span class="shift-choice-icon">✦</span><span>Отгул</span></span></label>
                         <label class="shift-choice"><input type="radio" name="shift_choice" value="0"><span class="shift-choice-card"><span class="shift-choice-icon">—</span><span>0 часов</span></span></label>
                         {% endif %}
                     </div>
-                    <label class="custom-hours-toggle" id="customHoursToggleLabel"><input id="customHoursToggle" type="checkbox"><span><strong>Свои часы для смены</strong><small>Можно сочетать с дневной или ночной</small></span></label>
+                    <label class="custom-hours-toggle" id="customHoursToggleLabel"><input id="customHoursToggle" type="checkbox"><span><strong>Свои часы для смены</strong><small>Отдельно или вместе с дневной / ночной</small></span></label>
                     <div id="customShiftHoursGroup" class="custom-shift-hours" hidden>
                         <label for="customShiftHours" class="form-label">Продолжительность смены</label>
                         <div class="input-group"><input id="customShiftHours" type="number" class="form-control" min="1" max="24" step="0.5" inputmode="decimal" placeholder="Например, 8"><span class="input-group-text">ч</span></div>
@@ -1514,10 +1513,10 @@
         const editShiftValue = document.getElementById('editShiftValue');
         const syncShiftChoice = () => {
             const selected = shiftChoiceInputs.find((input) => input.checked)?.value || 'В';
-            const canCombine = ['Д', 'Н'].includes(selected);
-            const custom = selected === 'hours' || (canCombine && customHoursToggle?.checked);
-            if (customHoursToggle) customHoursToggle.disabled = !canCombine;
-            customHoursToggleLabel?.classList.toggle('is-disabled', !canCombine);
+            const canUseCustomHours = !['О', '0'].includes(selected);
+            const custom = canUseCustomHours && Boolean(customHoursToggle?.checked);
+            if (customHoursToggle) customHoursToggle.disabled = !canUseCustomHours;
+            customHoursToggleLabel?.classList.toggle('is-disabled', !canUseCustomHours);
             if (customShiftHoursGroup) customShiftHoursGroup.hidden = !custom;
             if (customShiftHours) {
                 customShiftHours.required = custom;
@@ -1525,7 +1524,7 @@
             }
             if (editShiftValue) {
                 const hours = customShiftHours?.value || '';
-                editShiftValue.value = !custom ? selected : !hours ? '' : selected === 'hours' ? hours : `${selected}:${hours}`;
+                editShiftValue.value = !custom ? selected : !hours ? '' : ['Д', 'Н'].includes(selected) ? `${selected}:${hours}` : hours;
             }
             shiftChoiceInputs.forEach((input) => input.closest('.shift-choice')?.classList.toggle('is-selected', input.checked));
         };
@@ -1543,12 +1542,13 @@
                 const typedHoursMatch = current.match(/^([ДН]):(\d+(?:\.\d+)?)$/);
                 const baseValue = typedHoursMatch ? typedHoursMatch[1] : current;
                 const knownChoice = shiftChoiceInputs.some((input) => input.value === baseValue);
-                const selectedValue = knownChoice ? baseValue : 'hours';
+                const numericShift = Number(typedHoursMatch?.[2] || current);
+                const standaloneHours = !knownChoice && Number.isFinite(numericShift) && numericShift > 0;
+                const selectedValue = knownChoice ? baseValue : 'В';
                 shiftChoiceInputs.forEach((input) => { input.checked = input.value === selectedValue; });
-                if (customHoursToggle) customHoursToggle.checked = Boolean(typedHoursMatch);
+                if (customHoursToggle) customHoursToggle.checked = Boolean(typedHoursMatch || standaloneHours);
                 if (customShiftHours) {
-                    const numericShift = Number(typedHoursMatch?.[2] || current);
-                    customShiftHours.value = (selectedValue === 'hours' || typedHoursMatch) && Number.isFinite(numericShift) && numericShift > 0 ? String(numericShift) : '';
+                    customShiftHours.value = (typedHoursMatch || standaloneHours) ? String(numericShift) : '';
                 }
                 syncShiftChoice();
             });
