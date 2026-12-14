@@ -127,6 +127,7 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Состав смены".encode(), response.content)
         self.assertIn("Тестовый сотрудник".encode(), response.content)
+        self.assertIn('class="staffing-person"'.encode(), response.content)
         self.assertIn("человек на смене".encode(), response.content)
         self.assertIn("+7 999 111-22-33".encode(), response.content)
         self.assertIn("worker-private@example.test".encode(), response.content)
@@ -136,6 +137,16 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertIn('id="backToLauncher"'.encode(), response.content)
         self.assertIn('.dark-theme .form-text'.encode(), response.content)
         self.assertNotIn('management-toolbar'.encode(), response.content)
+
+    def test_staffing_summary_keeps_all_names_for_expandable_large_groups(self):
+        employees = [
+            SimpleNamespace(name=f"Сотрудник {index:02d}", schedule="Д")
+            for index in range(1, 13)
+        ]
+        summary = main.build_shift_summary(employees, 0)
+        self.assertEqual(summary["counts"]["Дневная"], 12)
+        self.assertEqual(len(summary["groups"]["Дневная"]), 12)
+        self.assertIn("Сотрудник 12", summary["groups"]["Дневная"])
 
     def test_preferences_are_saved_per_employee_and_applied(self):
         self._login(self.client, "worker_test")

@@ -366,7 +366,7 @@ def build_shift_summary(employees, day_index: int):
         grouped[group].append(employee.name)
     return {
         "total": len(grouped["Дневная"]) + len(grouped["Ночная"]) + len(grouped["Другая"]),
-        "groups": {name: people[:8] for name, people in grouped.items()},
+        "groups": grouped,
         "counts": {name: len(people) for name, people in grouped.items()},
     }
 

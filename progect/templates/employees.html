@@ -289,9 +289,18 @@
         .compact-ui .overview-card { padding: 8px 11px; }
         .compact-ui .schedule-card .day-block { min-height: 122px; padding: 8px 5px; }
         .compact-ui .table-apple td { padding-top: 8px !important; padding-bottom: 8px !important; }
-        .staffing-summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 10px; }
-        .staffing-group { border: 1px solid var(--card-border); background: var(--card-bg); border-radius: 14px; padding: 12px; min-width: 0; }
-        .staffing-group p { overflow-wrap: anywhere; }
+        .staffing-summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); align-items: start; gap: 12px; }
+        .staffing-group { min-width: 0; padding: 14px; border: 1px solid var(--card-border); border-radius: 18px; background: linear-gradient(160deg,var(--card-bg),color-mix(in srgb,var(--card-bg) 88%,var(--bg-color))); }
+        .staffing-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--text-color); font-size: .95rem; }
+        .staffing-group-count { display: grid; min-width: 28px; height: 28px; padding-inline: 7px; place-items: center; border: 1px solid var(--card-border); border-radius: 999px; background: color-mix(in srgb,var(--brand-color) 10%,var(--card-bg)); color: var(--text-color); font-size: .78rem; font-weight: 800; }
+        .staffing-people { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px; margin-top: 12px; }
+        .staffing-person { display: inline-flex; max-width: 100%; padding: 6px 10px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--bg-color); color: var(--text-color); font-size: .78rem; line-height: 1.25; overflow-wrap: anywhere; }
+        .staffing-more { margin-top: 10px; }
+        .staffing-more summary { display: inline-flex; align-items: center; gap: 6px; color: var(--brand-color); font-size: .78rem; font-weight: 750; cursor: pointer; list-style: none; }
+        .staffing-more summary::-webkit-details-marker { display: none; }
+        .staffing-more summary::before { content: '＋'; display: grid; width: 20px; height: 20px; place-items: center; border: 1px solid var(--card-border); border-radius: 50%; }
+        .staffing-more[open] summary::before { content: '−'; }
+        .staffing-more-list { max-height: 220px; padding: 10px 3px 3px; overflow-y: auto; border-top: 1px solid var(--card-border); }
         @media (max-width: 560px) { .welcome-card { gap: 11px; padding: 13px; } .welcome-copy span { font-size: .8rem; } }
         @media (prefers-reduced-motion: reduce) { .welcome-card, .welcome-check { animation: none !important; } }
 
@@ -540,13 +549,23 @@
             </div>
             <div class="d-flex align-items-baseline gap-2 mb-3"><span class="display-6 fw-bold text-primary">{{ staffing_summary.total }}</span><span class="text-muted">человек на смене · {{ summary_date_label }}</span></div>
             <div class="staffing-summary">
-                {% for group_name, people in staffing_summary.groups.items() %}
+                {% for group_name, people in staffing_summary.groups.items() if people %}
                 <article class="staffing-group">
-                    <div class="d-flex justify-content-between gap-2"><strong>{{ group_name }}</strong><span class="badge text-bg-light">{{ staffing_summary.counts[group_name] }}</span></div>
-                    <p class="small text-muted mb-0 mt-2">{{ people|join(', ') if people else 'Нет сотрудников' }}</p>
-                    {% if staffing_summary.counts[group_name] > people|length %}<small class="text-muted">и ещё {{ staffing_summary.counts[group_name] - people|length }}</small>{% endif %}
+                    <div class="staffing-group-heading"><strong>{{ group_name }}</strong><span class="staffing-group-count">{{ staffing_summary.counts[group_name] }}</span></div>
+                    <div class="staffing-people" aria-label="Сотрудники: {{ group_name }}">
+                        {% for person in people[:8] %}<span class="staffing-person">{{ person }}</span>{% endfor %}
+                    </div>
+                    {% if people|length > 8 %}
+                    <details class="staffing-more">
+                        <summary>Показать ещё {{ people|length - 8 }}</summary>
+                        <div class="staffing-people staffing-more-list">
+                            {% for person in people[8:] %}<span class="staffing-person">{{ person }}</span>{% endfor %}
+                        </div>
+                    </details>
+                    {% endif %}
                 </article>
                 {% endfor %}
+                {% if not staffing_summary.total %}<p class="text-muted small mb-0">На выбранный день смены не назначены.</p>{% endif %}
             </div>
         </section>
         {% endif %}
