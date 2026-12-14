@@ -86,6 +86,12 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertEqual(limited.status_code, 429)
         self.assertIn("retry-after", limited.headers)
 
+        local_alias = self.client.post(
+            "/read-notifications",
+            headers={"Origin": "http://localhost:8000", "Host": "127.0.0.1:8000"},
+        )
+        self.assertEqual(local_alias.status_code, 303)
+
         forged = self.client.post(
             "/login",
             data={"username": "operator_test", "password": TEST_PASSWORD},

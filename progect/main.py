@@ -13,6 +13,7 @@ import unicodedata
 from pathlib import Path
 from datetime import date
 from urllib.parse import urlencode, urlsplit
+import logging
 import models
 from database import engine, SessionLocal, SQLALCHEMY_DATABASE_URL
 from security import (
@@ -70,13 +71,37 @@ async def security_headers_and_origin_guard(request: Request, call_next):
         elif origin:
             try:
                 parsed_origin = urlsplit(origin)
-                if (
-                    parsed_origin.scheme.lower() != request.url.scheme.lower()
-                    or parsed_origin.netloc.lower() != request_host
-                ):
+                same_origin = (
+                    parsed_origin.scheme.lower() == request.url.scheme.lower()
+                    and parsed_origin.netloc.lower() == request_host
+                )
+                # In local development, browsers may use localhost while the
+                # server/proxy reports the equivalent loopback IP (or vice versa).
+                # Keep this exception host- and port-limited, and disable it in production.
+                if not same_origin and APP_ENV != "production":
+                    local_hosts = {"localhost", "127.0.0.1", "::1"}
+                    request_authority = urlsplit(f"//{request_host}")
+                    origin_port = parsed_origin.port or (443 if parsed_origin.scheme.lower() == "https" else 80)
+                    request_port = request_authority.port or (443 if request.url.scheme.lower() == "https" else 80)
+                    same_origin = (
+                        parsed_origin.scheme.lower() == request.url.scheme.lower()
+                        and parsed_origin.hostname in local_hosts
+                        and request_authority.hostname in local_hosts
+                        and origin_port == request_port
+                    )
+                if not same_origin:
                     blocked_reason = "Cross-origin request blocked"
+                    logging.getLogger("uvicorn.error").warning(
+                        "Blocked request origin mismatch: origin=%r scheme=%r host=%r",
+                        origin,
+                        request.url.scheme,
+                        request_host,
+                    )
             except ValueError:
                 blocked_reason = "Invalid request origin"
+                logging.getLogger("uvicorn.error").warning(
+                    "Blocked malformed request origin: origin=%r host=%r", origin, request_host
+                )
 
     response = Response(blocked_reason, status_code=403) if blocked_reason else await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
