@@ -6,6 +6,8 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
@@ -77,6 +79,22 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertIn("httponly", session_cookie)
         self.assertIn("samesite=strict", session_cookie)
         return response
+
+    def test_null_origin_opt_in_is_limited_to_loopback_development(self):
+        request = SimpleNamespace(
+            url=SimpleNamespace(scheme="http"),
+            client=SimpleNamespace(host="127.0.0.1"),
+        )
+        with patch.dict(os.environ, {"APP_DEV_ALLOW_NULL_ORIGIN": "1"}):
+            self.assertTrue(main._allow_null_origin_for_local_development(request, "127.0.0.1:8010"))
+            self.assertFalse(main._allow_null_origin_for_local_development(request, "example.test:8010"))
+            remote_request = SimpleNamespace(
+                url=SimpleNamespace(scheme="http"),
+                client=SimpleNamespace(host="192.168.1.23"),
+            )
+            self.assertFalse(main._allow_null_origin_for_local_development(remote_request, "127.0.0.1:8010"))
+            with patch.object(main, "APP_ENV", "production"):
+                self.assertFalse(main._allow_null_origin_for_local_development(request, "127.0.0.1:8010"))
 
     def test_login_is_rate_limited_and_cross_origin_posts_are_rejected(self):
         for _ in range(5):

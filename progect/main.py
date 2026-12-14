@@ -6,6 +6,7 @@ from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 from typing import Optional
 import calendar
+import ipaddress
 import os
 import re
 import secrets
@@ -59,6 +60,20 @@ templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 _DUMMY_LOGIN_PASSWORD_HASH = hash_password(secrets.token_urlsafe(32))
 
 
+def _allow_null_origin_for_local_development(request: Request, request_host: str) -> bool:
+    """Opt-in exception for opaque-origin browser shells, restricted to loopback dev."""
+    if APP_ENV == "production" or os.getenv("APP_DEV_ALLOW_NULL_ORIGIN") != "1":
+        return False
+    if request.url.scheme.lower() != "http" or not request.client:
+        return False
+    try:
+        client_ip = ipaddress.ip_address(request.client.host.split("%", 1)[0])
+        authority = urlsplit(f"//{request_host}")
+        return client_ip.is_loopback and authority.hostname in {"localhost", "127.0.0.1", "::1"}
+    except ValueError:
+        return False
+
+
 @app.middleware("http")
 async def security_headers_and_origin_guard(request: Request, call_next):
     blocked_reason = None
@@ -66,8 +81,24 @@ async def security_headers_and_origin_guard(request: Request, call_next):
         fetch_site = request.headers.get("sec-fetch-site", "").lower()
         origin = request.headers.get("origin")
         request_host = request.headers.get("host", "").lower()
-        if fetch_site == "cross-site":
+        allow_null_origin = (
+            origin == "null" and _allow_null_origin_for_local_development(request, request_host)
+        )
+        if fetch_site == "cross-site" and not allow_null_origin:
             blocked_reason = "Cross-site request blocked"
+        elif origin == "null":
+            if not allow_null_origin:
+                blocked_reason = "Cross-origin request blocked"
+                logging.getLogger("uvicorn.error").warning(
+                    "Blocked opaque origin: scheme=%r host=%r client=%r",
+                    request.url.scheme,
+                    request_host,
+                    request.client.host if request.client else None,
+                )
+            else:
+                logging.getLogger("uvicorn.error").warning(
+                    "Accepted opaque origin for explicitly enabled loopback development request"
+                )
         elif origin:
             try:
                 parsed_origin = urlsplit(origin)
