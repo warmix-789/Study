@@ -323,16 +323,17 @@
             .block-edit-toolbar > div { width: 100%; justify-content: flex-end; }
             .block-edit-toolbar .btn { min-height: 40px; }
         }
-        .dashboard-content > [data-dashboard-widget] { transition: transform .24s cubic-bezier(.2,.75,.25,1), box-shadow .24s ease, outline-color .24s ease; }
+        .dashboard-content > [data-dashboard-widget] { transition: transform .32s cubic-bezier(.22,1,.36,1), box-shadow .28s ease, outline-color .28s ease; }
         .dashboard-content.widget-editing > [data-dashboard-widget] { position: relative; cursor: grab; touch-action: none; }
         .dashboard-content.widget-editing > [data-dashboard-widget]::after { content: attr(data-widget-label); position: absolute; z-index: 2; top: 8px; right: 10px; padding: 4px 9px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--card-bg); color: var(--muted-color); font-size: .68rem; font-weight: 650; opacity: .9; pointer-events: none; }
-        .dashboard-content.widget-editing > [data-dashboard-widget] { animation: widget-wiggle .42s ease-in-out infinite alternate; }
-        .dashboard-content.widget-editing > [data-dashboard-widget]:nth-of-type(even) { animation-delay: .21s; }
-        .dashboard-content.widget-editing > [data-dashboard-widget].is-widget-dragging { z-index: 10; cursor: grabbing; transform: scale(1.012); outline: 2px solid color-mix(in srgb, var(--brand-color) 48%, transparent); outline-offset: 3px; box-shadow: 0 12px 28px rgba(25,50,90,.14); animation: none !important; pointer-events: none; }
+        .dashboard-content.widget-editing > [data-dashboard-widget] { animation: widget-wiggle .9s ease-in-out infinite alternate; }
+        .dashboard-content.widget-editing > [data-dashboard-widget]:nth-of-type(even) { animation-delay: .45s; }
+        .dashboard-content.widget-drag-active > [data-dashboard-widget] { animation: none !important; }
+        .dashboard-content.widget-editing > [data-dashboard-widget].is-widget-dragging { z-index: 10; cursor: grabbing; outline: 2px solid color-mix(in srgb, var(--brand-color) 48%, transparent); outline-offset: 3px; box-shadow: 0 12px 28px rgba(25,50,90,.14); animation: none !important; pointer-events: none; will-change: transform; transition: none !important; }
         .launcher-settings-panel { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; border: 1px solid var(--card-border); border-radius: 16px; background: color-mix(in srgb, var(--brand-color) 5%, var(--card-bg)); }
         .launcher-settings-panel p { margin-top: 3px; }
         @keyframes icon-wiggle { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
-        @keyframes widget-wiggle { from { transform: rotate(-.14deg) translateY(0); } to { transform: rotate(.14deg) translateY(-1px); } }
+        @keyframes widget-wiggle { from { transform: translateY(0); } to { transform: translateY(-.5px); } }
         .access-modal-dialog { width: min(1100px, calc(100vw - 24px)); max-width: none; }
         .access-modal-body { overflow-x: hidden; }
         .access-card-list { display: grid; gap: 12px; }
@@ -1118,8 +1119,12 @@
         let widgetEditing = false;
         let widgetPointer = null;
         let widgetHoldTimer = null;
+        let widgetFrame = 0;
+        let widgetSettleTimer = 0;
         let draggedWidget = null;
         let movedWidgetDuringDrag = false;
+        let widgetGrabOffset = { x: 0, y: 0 };
+        let widgetAppliedOffset = { x: 0, y: 0 };
         let suppressWidgetClick = false;
         const clearWidgetHold = () => { if (widgetHoldTimer) window.clearTimeout(widgetHoldTimer); widgetHoldTimer = null; };
         const enterWidgetEditMode = () => {
@@ -1129,70 +1134,138 @@
             if (blockToolbar) blockToolbar.hidden = false;
             if (navigator.vibrate) navigator.vibrate(10);
         };
-        const leaveWidgetEditMode = () => {
-            widgetEditing = false;
-            dashboard?.classList.remove('widget-editing');
-            dashboardWidgets().forEach((widget) => widget.classList.remove('is-widget-dragging'));
-            if (blockToolbar) blockToolbar.hidden = true;
-            draggedWidget = null;
-            widgetPointer = null;
-            clearWidgetHold();
-            saveWidgetOrder();
+        const positionDraggedWidget = () => {
+            if (!draggedWidget || !widgetPointer || !dashboard) return;
+            const rect = draggedWidget.getBoundingClientRect();
+            const layoutLeft = rect.left - widgetAppliedOffset.x;
+            const layoutTop = rect.top - widgetAppliedOffset.y;
+            widgetAppliedOffset = {
+                x: widgetPointer.x - widgetGrabOffset.x - layoutLeft,
+                y: widgetPointer.y - widgetGrabOffset.y - layoutTop,
+            };
+            draggedWidget.style.transform = `translate3d(${widgetAppliedOffset.x}px, ${widgetAppliedOffset.y}px, 0)`;
         };
         const reorderWidgetAtPoint = (x, y) => {
-            if (!draggedWidget || !dashboard) return;
+            if (!draggedWidget || !dashboard) return false;
             const target = document.elementFromPoint(x, y)?.closest('[data-dashboard-widget]');
-            if (!target || target === draggedWidget || target.parentElement !== dashboard) return;
-            const rect = target.getBoundingClientRect();
-            dashboard.insertBefore(draggedWidget, y < rect.top + rect.height / 2 ? target : target.nextSibling);
+            if (!target || target === draggedWidget || target.parentElement !== dashboard) return false;
+            const dashboardTop = dashboard.getBoundingClientRect().top;
+            const targetMiddle = dashboardTop + target.offsetTop + target.offsetHeight / 2;
+            const insertBefore = y < targetMiddle;
+            const reference = insertBefore ? target : target.nextElementSibling;
+            if (reference === draggedWidget || (!reference && dashboardWidgets().at(-1) === draggedWidget)) return false;
+
+            const before = new Map(dashboardWidgets().map((item) => [item, { x: item.offsetLeft, y: item.offsetTop }]));
+            if (reference) dashboard.insertBefore(draggedWidget, reference);
+            else dashboard.appendChild(draggedWidget);
+            dashboardWidgets().forEach((item) => {
+                if (item === draggedWidget) return;
+                const oldPosition = before.get(item);
+                if (!oldPosition) return;
+                const dx = oldPosition.x - item.offsetLeft;
+                const dy = oldPosition.y - item.offsetTop;
+                if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+                item.getAnimations().forEach((animation) => animation.cancel());
+                item.animate(
+                    [{ transform: `translate3d(${dx}px, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+                    { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' }
+                );
+            });
             movedWidgetDuringDrag = true;
+            positionDraggedWidget();
+            return true;
+        };
+        const beginWidgetDrag = (widget, event) => {
+            if (widgetSettleTimer) window.clearTimeout(widgetSettleTimer);
+            widgetSettleTimer = 0;
+            const rect = widget.getBoundingClientRect();
+            widgetGrabOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+            widgetAppliedOffset = { x: 0, y: 0 };
+            widgetPointer.x = event.clientX;
+            widgetPointer.y = event.clientY;
+            draggedWidget = widget;
+            movedWidgetDuringDrag = false;
+            dashboard?.classList.add('widget-drag-active');
+            widget.classList.add('is-widget-dragging');
+            widget.setPointerCapture?.(event.pointerId);
+            suppressWidgetClick = true;
+        };
+        const finishWidgetDrag = (save = true) => {
+            if (!draggedWidget) return;
+            if (widgetFrame) cancelAnimationFrame(widgetFrame);
+            widgetFrame = 0;
+            positionDraggedWidget();
+            reorderWidgetAtPoint(widgetPointer?.x, widgetPointer?.y);
+            const widget = draggedWidget;
+            widget.classList.remove('is-widget-dragging');
+            widget.style.transform = '';
+            widget.style.willChange = '';
+            draggedWidget = null;
+            if (save && movedWidgetDuringDrag) saveWidgetOrder();
+            if (widgetSettleTimer) window.clearTimeout(widgetSettleTimer);
+            widgetSettleTimer = window.setTimeout(() => {
+                dashboard?.classList.remove('widget-drag-active');
+                widgetSettleTimer = 0;
+            }, 360);
+        };
+        const leaveWidgetEditMode = () => {
+            clearWidgetHold();
+            finishWidgetDrag();
+            widgetEditing = false;
+            dashboard?.classList.remove('widget-editing', 'widget-drag-active');
+            dashboardWidgets().forEach((widget) => widget.classList.remove('is-widget-dragging'));
+            if (blockToolbar) blockToolbar.hidden = true;
+            widgetPointer = null;
+            if (widgetSettleTimer) window.clearTimeout(widgetSettleTimer);
+            widgetSettleTimer = 0;
+            saveWidgetOrder();
+        };
+        const updateWidgetDrag = () => {
+            widgetFrame = 0;
+            if (!draggedWidget) return;
+            positionDraggedWidget();
+            if (reorderWidgetAtPoint(widgetPointer.x, widgetPointer.y)) positionDraggedWidget();
         };
         dashboardWidgets().forEach((widget) => {
             widget.addEventListener('pointerdown', (event) => {
                 if (event.target.closest('a, button, input, select, textarea, [contenteditable="true"]')) return;
                 if (event.pointerType === 'mouse' && event.button !== 0) return;
                 clearWidgetHold();
-                widgetPointer = { id: event.pointerId, widget, x: event.clientX, y: event.clientY };
+                widgetPointer = { id: event.pointerId, widget, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY };
                 movedWidgetDuringDrag = false;
                 if (widgetEditing) {
-                    draggedWidget = widget;
-                    widget.classList.add('is-widget-dragging');
-                    widget.setPointerCapture?.(event.pointerId);
+                    beginWidgetDrag(widget, event);
                     event.preventDefault();
                     return;
                 }
                 widgetHoldTimer = window.setTimeout(() => {
                     if (!widgetPointer || widgetPointer.id !== event.pointerId) return;
                     enterWidgetEditMode();
-                    draggedWidget = widget;
-                    widget.classList.add('is-widget-dragging');
-                    widget.setPointerCapture?.(event.pointerId);
-                    suppressWidgetClick = true;
+                    beginWidgetDrag(widget, event);
                 }, 520);
             });
         });
         document.addEventListener('pointermove', (event) => {
             if (!widgetPointer || event.pointerId !== widgetPointer.id) return;
-            if (!draggedWidget && Math.hypot(event.clientX - widgetPointer.x, event.clientY - widgetPointer.y) > 12) clearWidgetHold();
+            widgetPointer.x = event.clientX;
+            widgetPointer.y = event.clientY;
+            if (!draggedWidget && Math.hypot(event.clientX - widgetPointer.startX, event.clientY - widgetPointer.startY) > 12) clearWidgetHold();
             if (draggedWidget) {
                 event.preventDefault();
-                reorderWidgetAtPoint(event.clientX, event.clientY);
+                if (!widgetFrame) widgetFrame = requestAnimationFrame(updateWidgetDrag);
             }
         }, { passive: false });
         document.addEventListener('pointerup', (event) => {
             if (!widgetPointer || event.pointerId !== widgetPointer.id) return;
+            widgetPointer.x = event.clientX;
+            widgetPointer.y = event.clientY;
             clearWidgetHold();
-            if (draggedWidget) {
-                draggedWidget.classList.remove('is-widget-dragging');
-                if (movedWidgetDuringDrag) saveWidgetOrder();
-                draggedWidget = null;
-            }
+            if (draggedWidget) finishWidgetDrag();
             widgetPointer = null;
         });
         document.addEventListener('pointercancel', () => {
             clearWidgetHold();
-            draggedWidget?.classList.remove('is-widget-dragging');
-            draggedWidget = null;
+            if (draggedWidget) finishWidgetDrag();
             widgetPointer = null;
         });
         document.addEventListener('click', (event) => {
