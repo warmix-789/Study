@@ -109,7 +109,7 @@
         .employee-name { padding: 0; border: 0; color: var(--text-color); background: none; font: inherit; font-weight: 700; text-align: left; }
         .employee-name:hover, .employee-name:focus-visible { color: #0a84ff; }
         .employee-name:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #5b9cff; outline-offset: 2px; }
-        .scrollable-schedule { gap: 9px; padding: 5px 4px 13px; overscroll-behavior-x: contain; scrollbar-width: thin; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+        .scrollable-schedule { flex-wrap: nowrap; align-items: stretch; gap: 9px; padding: 5px 4px 13px; overscroll-behavior-x: contain; scrollbar-width: thin; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
         .day-block { position: relative; flex: 0 0 78px; min-width: 78px !important; min-height: 130px; padding: 11px 7px !important; border-color: var(--card-border); border-radius: 17px; background: linear-gradient(180deg,var(--card-bg),color-mix(in srgb,var(--card-bg) 88%,var(--bg-color))); box-shadow: 0 5px 16px rgba(0,0,0,.055); scroll-snap-align: start; }
         .day-block.is-weekend:not(.is-today) { background: linear-gradient(180deg,color-mix(in srgb,var(--card-bg) 92%,var(--muted-color)),var(--card-bg)); }
         .day-date { display: flex; align-items: center; justify-content: center; }
@@ -117,9 +117,10 @@
         .day-weekday { display: block; margin: 4px 0 8px; color: var(--muted-color); font-size: .58rem; font-weight: 700; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
         .day-block.is-today .day-number { color: var(--brand-strong); }
         .day-block .badge { min-height: 25px; display: inline-flex; align-items: center; justify-content: center; padding: 4px; font-size: .65rem; line-height: 1.1; }
-        .day-actions { display: grid; gap: 4px; }
-        .day-actions .btn { min-height: 34px; }
-        .leave-form { display: flex; justify-content: center; }
+        .day-actions { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; align-items: stretch; }
+        .day-actions .btn { min-width: 0; min-height: 34px; white-space: nowrap; }
+        .day-actions .leave-form { display: flex; justify-content: center; width: 100%; }
+        .day-actions .leave-action { width: 100%; white-space: nowrap; }
         .day-actions .leave-action { width: auto; min-height: 30px; padding: .2rem .55rem !important; font-size: .7rem !important; line-height: 1.1; }
         .swipe-hint { display: none; color: #737780; font-size: .75rem; }
         .mobile-actionbar { display: none; }
@@ -339,6 +340,10 @@
         }
         .dashboard-content > [data-dashboard-widget] { transition: transform .32s cubic-bezier(.22,1,.36,1), box-shadow .28s ease, outline-color .28s ease; }
         .dashboard-content.widget-editing > [data-dashboard-widget] { position: relative; cursor: grab; touch-action: none; }
+        .dashboard-content.widget-editing > #scheduleWidget { cursor: default; touch-action: auto; }
+        .dashboard-content.widget-editing > #scheduleWidget thead,
+        .dashboard-content.widget-editing > #scheduleWidget td:first-child { cursor: grab; touch-action: none; }
+        .dashboard-content.widget-editing > #scheduleWidget .scrollable-schedule { cursor: grab; touch-action: pan-x; }
         .dashboard-content.widget-editing > [data-dashboard-widget]::after { content: attr(data-widget-label); position: absolute; z-index: 2; top: 8px; right: 10px; padding: 4px 9px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--card-bg); color: var(--muted-color); font-size: .68rem; font-weight: 650; opacity: .9; pointer-events: none; }
         .dashboard-content.widget-editing > [data-dashboard-widget] { animation: widget-wiggle .9s ease-in-out infinite alternate; }
         .dashboard-content.widget-editing > [data-dashboard-widget]:nth-of-type(even) { animation-delay: .45s; }
@@ -1221,7 +1226,7 @@
         };
         dashboardWidgets().forEach((widget) => {
             widget.addEventListener('pointerdown', (event) => {
-                if (event.target.closest('a, button, input, select, textarea, [contenteditable="true"]')) return;
+                if (event.target.closest('a, button, input, select, textarea, [contenteditable="true"], .scrollable-schedule')) return;
                 if (event.pointerType === 'mouse' && event.button !== 0) return;
                 clearWidgetHold();
                 widgetPointer = { id: event.pointerId, widget, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY };
