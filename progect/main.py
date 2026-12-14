@@ -206,11 +206,11 @@ SCHEDULE_TEMPLATES = {
     "2_2_night": ["Н", "Н", "В", "В"],
 }
 DASHBOARD_ICON_ORDER = (
-    "schedule", "staffing", "requests", "add-employee", "access", "settings", "profile",
+    "schedule", "staffing", "requests", "add-employee", "add-list", "access", "settings", "profile",
 )
 DASHBOARD_WIDGET_ORDER = (
-    "demo-banner", "welcome", "notice", "today", "leave-requests", "overview",
-    "staffing", "management", "roster-meta", "period", "schedule",
+    "welcome", "notice", "today", "leave-requests", "overview",
+    "staffing", "roster-meta", "period", "schedule",
 )
 
 

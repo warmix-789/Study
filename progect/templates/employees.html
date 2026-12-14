@@ -103,19 +103,20 @@
         .header-top h1 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -0.04em; }
         .header-actions { min-width: 0; }
         .header-actions .btn { min-height: 42px; }
-        .management-toolbar { align-items: stretch; }
-        .management-toolbar > form { min-height: 48px; }
-        .management-actions { justify-content: flex-end; }
         .apple-card { border-color: var(--card-border); }
         .schedule-card { overflow: hidden; }
         .table-apple tbody tr { transition: background-color .18s ease; }
         .employee-name { padding: 0; border: 0; color: var(--text-color); background: none; font: inherit; font-weight: 700; text-align: left; }
         .employee-name:hover, .employee-name:focus-visible { color: #0a84ff; }
         .employee-name:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #5b9cff; outline-offset: 2px; }
-        .scrollable-schedule { gap: 8px; padding: 4px 4px 12px; overscroll-behavior-x: contain; scrollbar-width: thin; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
-        .day-block { flex: 0 0 74px; min-width: 74px !important; min-height: 116px; padding: 9px 6px !important; scroll-snap-align: start; }
-        .day-block .day-label { font-size: .72rem; line-height: 1.2; }
-        .day-block .badge { min-height: 23px; display: inline-flex; align-items: center; justify-content: center; font-size: .68rem; }
+        .scrollable-schedule { gap: 9px; padding: 5px 4px 13px; overscroll-behavior-x: contain; scrollbar-width: thin; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+        .day-block { position: relative; flex: 0 0 78px; min-width: 78px !important; min-height: 130px; padding: 11px 7px !important; border-color: var(--card-border); border-radius: 17px; background: linear-gradient(180deg,var(--card-bg),color-mix(in srgb,var(--card-bg) 88%,var(--bg-color))); box-shadow: 0 5px 16px rgba(0,0,0,.055); scroll-snap-align: start; }
+        .day-block.is-weekend:not(.is-today) { background: linear-gradient(180deg,color-mix(in srgb,var(--card-bg) 92%,var(--muted-color)),var(--card-bg)); }
+        .day-date { display: flex; align-items: center; justify-content: center; }
+        .day-number { color: var(--text-color); font-size: 1.08rem; font-weight: 800; line-height: 1; }
+        .day-weekday { display: block; margin: 4px 0 8px; color: var(--muted-color); font-size: .58rem; font-weight: 700; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
+        .day-block.is-today .day-number { color: var(--brand-strong); }
+        .day-block .badge { min-height: 25px; display: inline-flex; align-items: center; justify-content: center; padding: 4px; font-size: .65rem; line-height: 1.1; }
         .day-actions { display: grid; gap: 4px; }
         .day-actions .btn { min-height: 34px; }
         .leave-form { display: flex; justify-content: center; }
@@ -138,15 +139,6 @@
             .schedule-cell { min-width: 0; }
             .scrollable-schedule { margin: 0 -4px; }
             .swipe-hint { display: block; padding: 0 4px 8px; }
-            .management-toolbar { display: grid !important; grid-template-columns: 1fr; }
-            .management-toolbar > form { max-width: none !important; width: 100%; display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-            .management-toolbar > form input { grid-column: 1 / -1; min-height: 46px; }
-            .management-toolbar > form select { min-width: 0; min-height: 44px; }
-            .management-toolbar > form button, .management-toolbar > form > a { min-height: 44px; }
-            .management-toolbar > form > a { grid-column: 1 / -1; }
-            .management-actions { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); width: 100%; }
-            .management-actions > * { width: 100%; }
-            .management-actions .btn { min-height: 44px; white-space: normal; }
             .request-item { align-items: flex-start !important; gap: 12px; flex-direction: column; }
             .request-actions { width: 100%; }
             .request-actions form, .request-actions button { flex: 1; }
@@ -160,15 +152,13 @@
         @media (max-width: 480px) {
             .container { width: calc(100% - 20px); }
             .header-top { align-items: stretch !important; gap: 12px; }
-            .header-actions { display: grid !important; grid-template-columns: 44px 1fr 1fr; gap: 8px !important; }
+            .header-actions { display: grid !important; grid-template-columns: 44px 44px minmax(0,1fr); gap: 8px !important; }
             .header-actions #themeToggle { width: 44px !important; height: 44px !important; }
-            .header-actions .dropdown { grid-column: 1; grid-row: 2; }
+            .header-actions .dropdown { grid-column: 2; grid-row: 1; }
             .header-actions .dropdown > button { width: 44px !important; height: 44px !important; }
-            .header-actions [data-bs-target="#myProfileModal"] { grid-column: 2; grid-row: 2; }
-            .header-actions > a[href="/logout"] { grid-column: 3; grid-row: 2; }
-            .header-actions [data-bs-target="#myProfileModal"], .header-actions > a[href="/logout"] { width: 100%; min-height: 44px; padding-inline: 8px !important; }
+            .header-actions > a[href="/logout"] { grid-column: 3; grid-row: 1; width: 100%; min-height: 44px; padding-inline: 8px !important; }
             .alert { border-radius: 16px; }
-            .day-block { flex-basis: 68px; min-width: 68px !important; min-height: 108px; }
+            .day-block { flex-basis: 68px; min-width: 68px !important; min-height: 128px; padding: 9px 5px !important; }
             .day-actions .btn { min-height: 38px; font-size: .68rem !important; }
             .day-actions .leave-action { min-height: 34px; }
             .day-block .badge { max-width: 100%; font-size: .64rem; }
@@ -179,8 +169,8 @@
             .table-responsive { -webkit-overflow-scrolling: touch; }
         }
         @media (max-width: 350px) {
-            .header-actions { grid-template-columns: 42px minmax(0,1fr) minmax(0,1fr); }
-            .header-actions [data-bs-target="#myProfileModal"], .header-actions > a[href="/logout"] { font-size: .77rem; }
+            .header-actions { grid-template-columns: 42px 42px minmax(0,1fr); }
+            .header-actions > a[href="/logout"] { font-size: .77rem; }
             .mobile-actionbar a, .mobile-actionbar button { font-size: .7rem; }
         }
 
@@ -195,6 +185,9 @@
         .overview-icon { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 14px; background: rgba(10,132,255,.11); font-size: 20px; }
         .overview-card small { display: block; color: #70747d; font-size: .76rem; }
         .overview-card strong { display: block; margin-top: 2px; font-size: clamp(1rem, 2vw, 1.25rem); line-height: 1.2; }
+        .leave-requests-widget { border-left: 4px solid #c49a40 !important; background: var(--card-bg) !important; }
+        .leave-requests-widget h5 { color: var(--text-color) !important; }
+        .dark-theme .leave-requests-widget { border-left-color: #a98a4d !important; }
         .dark-theme .overview-card small { color: #a7abb4; }
         @media (max-width: 900px) { .overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .overview-card { padding: 11px; gap: 8px; } .overview-icon { width: 36px; height: 36px; flex-basis: 36px; } }
         @media (max-width: 560px) { .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .overview-card:last-child { grid-column: 1 / -1; } .overview-card { border-radius: 15px; } }
@@ -230,6 +223,13 @@
         .legend-item { display: inline-flex; align-items: center; gap: 6px; }
         .legend-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--legend-color); }
         .shift-chip { min-width: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; }
+        .schedule-card { overflow: hidden; border-radius: 22px; }
+        .schedule-card .table-apple { border-collapse: separate; border-spacing: 0; }
+        .schedule-card .table-apple thead th { position: sticky; top: 0; z-index: 3; padding-block: 15px; background: var(--card-bg) !important; color: var(--muted-color); font-size: .7rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+        .schedule-card .table-apple tbody tr:hover td { background: color-mix(in srgb,var(--brand-color) 3%,var(--card-bg)) !important; }
+        .employee-metrics { display: grid; gap: 6px; margin-bottom: 12px; padding: 10px 11px; border: 1px solid var(--card-border); border-radius: 14px; background: color-mix(in srgb,var(--card-bg) 82%,var(--bg-color)); font-size: .73rem; }
+        .employee-metric { display: flex; justify-content: space-between; gap: 8px; color: var(--muted-color); }
+        .employee-metric strong { color: var(--text-color); font-weight: 750; white-space: nowrap; }
         .shift-day { color: #2458be !important; background: #eaf2ff !important; border-color: #d5e4ff !important; }
         .shift-night { color: #4338a5 !important; background: #efedff !important; border-color: #dfdbff !important; }
         .shift-hours { color: #17647a !important; background: #e5f7fb !important; border-color: #c8edf5 !important; }
@@ -238,7 +238,6 @@
         .day-block { border-radius: 14px; box-shadow: 0 2px 8px rgba(24,45,79,.035); }
         .day-block.is-today { border-color: var(--brand-color); box-shadow: 0 0 0 2px rgba(57,120,232,.12); }
         .day-block.is-period-hidden { display: none !important; }
-        .day-block .day-label { color: var(--muted-color) !important; }
         .dark-theme body, :root[data-theme="dark"] body { background: radial-gradient(ellipse at 12% 0, rgba(255,255,255,.025), transparent 34%), var(--bg-color); }
         .dark-theme .period-switch { background: #101012; }
         .dark-theme .period-switch button[aria-pressed="true"] { background: #303034; color: #f4f4f5; }
@@ -247,10 +246,9 @@
         .dark-theme .shift-hours { color: #b8d0d4 !important; background: #222c2e !important; border-color: #374548 !important; }
         .dark-theme .shift-off { color: #c4c4cc !important; background: #27272a !important; border-color: #3f3f46 !important; }
         .dark-theme .shift-leave { color: #e6d4ad !important; background: #332d22 !important; border-color: #50432f !important; }
+        .dark-theme .day-block.is-today { box-shadow: 0 0 0 2px rgba(255,255,255,.14), 0 8px 20px rgba(0,0,0,.2); }
         .dark-theme .app-brand-copy h1 { color: var(--text-color) !important; }
         .dark-theme .app-brand-copy p { color: var(--muted-color); }
-        .dark-theme .management-toolbar .form-control, .dark-theme .management-toolbar .form-select { color: var(--text-color) !important; }
-        .dark-theme .management-toolbar .form-control::placeholder { color: var(--muted-color) !important; }
         .dark-theme .table-apple th { color: var(--muted-color); }
         @media (max-width: 900px) {
             .schedule-toolbar { align-items: flex-start; }
@@ -269,9 +267,6 @@
             .period-navigation .today-button { flex: 1; }
             .schedule-legend { font-size: .72rem; }
         }
-        .demo-mode-banner { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid #cfe0fb; border-radius: 14px; background: #edf4ff; color: #284d82; font-size: .86rem; }
-        .demo-mode-banner strong { margin-right: 4px; }
-        .demo-status-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #3978e8; box-shadow: 0 0 0 4px rgba(57,120,232,.12); }
         .welcome-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid #cfe0fb; border-radius: 18px; background: linear-gradient(110deg,#f0f6ff,#fff); box-shadow: 0 10px 28px rgba(42,99,184,.08); animation: welcome-in .48s cubic-bezier(.2,.75,.25,1) both; }
         .welcome-check { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 50%; background: #3978e8; color: #fff; font-size: 1.3rem; font-weight: 800; animation: check-pop .42s .08s cubic-bezier(.2,.8,.2,1.2) both; }
         .welcome-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -281,12 +276,11 @@
         .welcome-dismiss:hover { background: rgba(57,120,232,.09); }
         @keyframes welcome-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes check-pop { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
-        .dark-theme .demo-mode-banner { border-color: #45454a; background: #1c1c1f; color: #d4d4d8; }
         .dark-theme .welcome-card { border-color: #45454a; background: linear-gradient(110deg,#202023,#151517); }
         .dark-theme .welcome-copy strong { color: #f4f4f5; }
         .dark-theme .welcome-copy span, .dark-theme .welcome-dismiss { color: #a1a1aa; }
         .compact-ui .overview-card { padding: 8px 11px; }
-        .compact-ui .schedule-card .day-block { min-height: 104px; padding: 7px; }
+        .compact-ui .schedule-card .day-block { min-height: 122px; padding: 8px 5px; }
         .compact-ui .table-apple td { padding-top: 8px !important; padding-bottom: 8px !important; }
         .staffing-summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 10px; }
         .staffing-group { border: 1px solid var(--card-border); background: var(--card-bg); border-radius: 14px; padding: 12px; min-width: 0; }
@@ -297,10 +291,21 @@
         /* Theme changes stay immediate; broad transitions/blur caused repaint jank on large rosters. */
         .theme-switching, .theme-switching * { transition: none !important; animation: none !important; }
         .app-launcher { padding: 16px; border: 1px solid var(--card-border); border-radius: 24px; background: var(--card-bg); box-shadow: 0 8px 28px rgba(25,50,90,.055); }
+        .app-launcher.has-launcher-tools { display: grid; grid-template-columns: minmax(0,1fr) minmax(280px,360px); column-gap: 18px; }
         .launcher-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+        .has-launcher-tools .launcher-header, .has-launcher-tools .launcher-edit-hint { grid-column: 1 / -1; }
         .launcher-header h2 { margin: 0; color: var(--text-color); font-size: 1rem; font-weight: 750; }
         .launcher-header p { margin: 3px 0 0; color: var(--muted-color); font-size: .78rem; }
-        .launcher-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(88px,1fr)); gap: 5px; }
+        .launcher-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(88px,1fr)); gap: 5px; align-content: start; }
+        .has-launcher-tools .launcher-grid { grid-column: 1; }
+        .launcher-tools { grid-column: 2; grid-row: 2; align-self: stretch; display: grid; align-content: center; gap: 9px; padding-left: 18px; border-left: 1px solid var(--card-border); }
+        .launcher-tools-title { color: var(--muted-color); font-size: .72rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+        .launcher-search-form { display: grid; grid-template-columns: minmax(0,1fr) 108px; gap: 8px; }
+        .launcher-search-form .form-control, .launcher-search-form .form-select { min-width: 0; min-height: 40px; color: var(--text-color); background: var(--bg-color); border-color: var(--card-border); font-size: .82rem; }
+        .launcher-search-actions { display: flex; grid-column: 1 / -1; gap: 8px; }
+        .launcher-search-actions .btn { flex: 1; min-height: 40px; }
+        .demo-mode-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid var(--card-border); border-radius: 999px; color: var(--muted-color); font-size: .7rem; font-weight: 700; white-space: nowrap; }
+        .demo-mode-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #8b8b92; }
         .app-launcher.launcher-focus { outline: 3px solid color-mix(in srgb, var(--brand-color) 42%, transparent); outline-offset: 4px; }
         .launcher-icon:focus-visible { outline: 3px solid var(--brand-color); outline-offset: 2px; }
         .launcher-icon { position: relative; display: flex; min-width: 0; min-height: 100px; align-items: center; flex-direction: column; gap: 7px; padding: 8px 5px; border: 1px solid transparent; border-radius: 18px; background: transparent; color: var(--text-color); text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
@@ -324,6 +329,9 @@
         .block-edit-toolbar > div { display: flex; gap: 8px; flex: 0 0 auto; }
         .block-edit-toolbar[hidden] { display: none; }
         @media (max-width: 560px) {
+            .app-launcher.has-launcher-tools { grid-template-columns: minmax(0,1fr); row-gap: 12px; }
+            .has-launcher-tools .launcher-grid, .has-launcher-tools .launcher-tools { grid-column: 1; grid-row: auto; }
+            .launcher-tools { padding: 12px 0 0; border-top: 1px solid var(--card-border); border-left: 0; }
             .launcher-settings-panel, .block-edit-toolbar { align-items: flex-start; flex-wrap: wrap; }
             .launcher-settings-panel > div { flex: 1 1 100%; }
             .block-edit-toolbar > div { width: 100%; justify-content: flex-end; }
@@ -412,8 +420,6 @@
                 </div>
 
                 <span class="text-secondary d-none d-md-inline"><b class="text-dark">{{ current_user.name }}</b></span>
-                <button class="btn btn-outline-secondary apple-btn btn-sm px-3" data-bs-toggle="modal" data-bs-target="#preferencesModal">⚙️ Настройки</button>
-                <button class="btn btn-outline-secondary apple-btn btn-sm px-3" data-bs-toggle="modal" data-bs-target="#myProfileModal">Профиль</button>
                 <a href="/logout" class="btn btn-outline-danger apple-btn btn-sm px-3">Выйти</a>
             </div>
         </div>
@@ -423,23 +429,36 @@
                 <span>Удерживайте панель до лёгкого покачивания, затем перетаскивайте её целиком.</span>
                 <div><button type="button" id="resetBlockOrder" class="btn btn-sm btn-outline-secondary apple-btn">Сбросить</button><button type="button" id="finishBlockOrder" class="btn btn-sm btn-primary apple-btn">Готово</button></div>
             </div>
-            <section id="appLauncher" class="app-launcher mb-4" data-icon-order='{{ dashboard_order|tojson }}' aria-label="Быстрые действия">
-                <div class="launcher-header"><div><h2>Мои действия</h2><p>Быстрый доступ к нужным разделам</p></div><button type="button" id="launcherDone" class="btn btn-sm btn-primary apple-btn" hidden>Готово</button></div>
+            <section id="appLauncher" class="app-launcher mb-4{% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %} has-launcher-tools{% endif %}" data-icon-order='{{ dashboard_order|tojson }}' aria-label="Быстрый доступ">
+                <div class="launcher-header">
+                    <div><h2>Быстрый доступ</h2><p>Нужные действия — в одном месте</p></div>
+                    <div class="d-flex align-items-center gap-2">{% if demo_mode %}<span class="demo-mode-pill" title="Все данные демонстрационные">Демо</span>{% endif %}<button type="button" id="launcherDone" class="btn btn-sm btn-primary apple-btn" hidden>Готово</button></div>
+                </div>
                 <div id="launcherGrid" class="launcher-grid">
                     <button type="button" class="launcher-icon" data-app-icon="schedule" data-scroll-target="#scheduleWidget"><span class="launcher-glyph glyph-blue">🗓️</span><span class="launcher-label">График</span></button>
                     {% if staffing_summary %}<button type="button" class="launcher-icon" data-app-icon="staffing" data-scroll-target="#staffingSummary"><span class="launcher-glyph glyph-teal">👥</span><span class="launcher-label">Состав смены</span></button>{% endif %}
                     {% if pending_requests %}<button type="button" class="launcher-icon" data-app-icon="requests" data-scroll-target="#leaveRequestsWidget"><span class="launcher-glyph glyph-orange">📩</span><span class="launcher-label">Заявки</span><span class="launcher-count">{{ pending_requests|length }}</span></button>{% endif %}
-                    {% if current_user.role in ['Админ', 'Менеджер'] %}<button type="button" class="launcher-icon" data-app-icon="add-employee" data-modal-target="#addEmployeeModal"><span class="launcher-glyph glyph-green">➕</span><span class="launcher-label">Сотрудник</span></button>{% endif %}
+                    {% if current_user.role in ['Админ', 'Менеджер'] %}<button type="button" class="launcher-icon" data-app-icon="add-employee" data-modal-target="#addEmployeeModal"><span class="launcher-glyph glyph-green">➕</span><span class="launcher-label">Сотрудник</span></button>
+                    <button type="button" class="launcher-icon" data-app-icon="add-list" data-modal-target="#addEmployeesModal"><span class="launcher-glyph glyph-orange">📋</span><span class="launcher-label">Список</span></button>{% endif %}
                     {% if current_user.role == 'Админ' %}<button type="button" class="launcher-icon" data-app-icon="access" data-modal-target="#accessModal"><span class="launcher-glyph glyph-purple">🔐</span><span class="launcher-label">Доступы</span></button>{% endif %}
                     <button type="button" class="launcher-icon" data-app-icon="settings" data-modal-target="#preferencesModal"><span class="launcher-glyph glyph-slate">⚙️</span><span class="launcher-label">Настройки</span></button>
                     <button type="button" class="launcher-icon" data-app-icon="profile" data-modal-target="#myProfileModal"><span class="launcher-glyph glyph-indigo">👤</span><span class="launcher-label">Профиль</span></button>
                 </div>
-                <div id="launcherEditHint" class="launcher-edit-hint" hidden><span>Удерживайте значок, пока он не начнёт покачиваться, затем перетащите его.</span><button type="button" id="launcherReset" class="btn btn-sm btn-outline-secondary apple-btn">Сбросить порядок</button></div>
+                {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
+                <aside class="launcher-tools" aria-label="Поиск по сотрудникам">
+                    <span class="launcher-tools-title">Найти сотрудника</span>
+                    <form action="/" method="get" class="launcher-search-form">
+                        <input type="search" name="search" class="form-control" placeholder="Имя сотрудника" value="{{ search }}" aria-label="Имя сотрудника">
+                        <select name="sort" class="form-select" aria-label="Сортировка сотрудников">
+                            <option value="name" {% if sort != 'role' %}selected{% endif %}>По имени</option>
+                            <option value="role" {% if sort == 'role' %}selected{% endif %}>По должности</option>
+                        </select>
+                        <div class="launcher-search-actions"><button type="submit" class="btn btn-primary apple-btn">Найти</button>{% if search %}<a href="/" class="btn btn-outline-secondary apple-btn">Сбросить</a>{% endif %}</div>
+                    </form>
+                </aside>
+                {% endif %}
+                <div id="launcherEditHint" class="launcher-edit-hint" hidden><span>Удерживайте значок, дождитесь покачивания и перетащите его.</span><button type="button" id="launcherReset" class="btn btn-sm btn-outline-secondary apple-btn">Сбросить порядок</button></div>
             </section>
-
-        {% if demo_mode %}
-        <div class="demo-mode-banner mb-3" data-dashboard-widget="demo-banner" data-widget-label="Демо-режим" role="status"><span class="demo-status-dot"></span><div><strong>Демо-режим</strong><span> Все данные вымышлены и не связаны с рабочей базой.</span></div></div>
-        {% endif %}
         {% if welcome %}
         <section class="welcome-card mb-3" role="status" id="welcomeCard" data-dashboard-widget="welcome" data-widget-label="Приветствие">
             <span class="welcome-check" aria-hidden="true">✓</span>
@@ -465,7 +484,7 @@
 
         <!-- ПАНЕЛЬ АДМИНА: ЗАЯВКИ НА ОТГУЛ -->
         {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] and pending_requests %}
-        <div id="leaveRequestsWidget" class="apple-card p-4 mb-4" data-dashboard-widget="leave-requests" data-widget-label="Заявки на отгул" style="background: rgba(255, 193, 7, 0.1);">
+        <div id="leaveRequestsWidget" class="apple-card leave-requests-widget p-4 mb-4" data-dashboard-widget="leave-requests" data-widget-label="Заявки на отгул">
             <h5 class="fw-bold mb-3 text-warning">Заявки на отгул ({{ pending_requests|length }})</h5>
             <ul class="mb-0 list-unstyled">
                 {% for req in pending_requests %}
@@ -516,34 +535,6 @@
         </section>
         {% endif %}
 
-        <!-- ПАНЕЛЬ УПРАВЛЕНИЯ ДЛЯ РУКОВОДСТВА -->
-        {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
-        <div class="management-toolbar d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3" data-dashboard-widget="management" data-widget-label="Панель управления">
-            <form action="/" method="get" class="d-flex align-items-center gap-2 apple-card p-2 flex-grow-1" style="max-width: 500px;">
-                <input type="search" name="search" class="form-control border-0 bg-transparent shadow-none text-dark" placeholder="🔍 Имя сотрудника" value="{{ search }}" aria-label="Поиск сотрудника">
-                <select name="sort" class="form-select border-0 bg-transparent shadow-none text-dark w-auto" aria-label="Сортировка">
-                    <option value="name" {% if sort != 'role' %}selected{% endif %}>По имени</option>
-                    <option value="role" {% if sort == 'role' %}selected{% endif %}>По должности</option>
-                </select>
-                <button type="submit" class="btn btn-secondary apple-btn px-3">Найти</button>
-                {% if search %}
-                    <a href="/" class="btn btn-light apple-btn border text-muted px-3">Сброс</a>
-                {% endif %}
-            </form>
-
-            <div class="management-actions d-flex flex-wrap gap-2">
-                {% if current_user.role == 'Админ' %}
-                <!-- Секретная кнопка доступов -->
-                <button type="button" class="btn btn-warning apple-btn px-3 text-dark fw-bold w-100 w-md-auto mb-2 mb-md-0" data-bs-toggle="modal" data-bs-target="#accessModal">🔑 Доступы</button>
-                {% endif %}
-                {% if current_user.role in ['Админ', 'Менеджер'] %}
-                <button type="button" class="btn btn-outline-primary apple-btn px-3" data-bs-toggle="modal" data-bs-target="#addEmployeesModal">＋ Добавить список</button>
-                <button type="button" class="btn btn-primary apple-btn px-3" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">+ Сотрудник</button>
-                {% endif %}
-            </div>
-        </div>
-        {% endif %}
-
         {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
         <div class="roster-meta mb-3" data-dashboard-widget="roster-meta" data-widget-label="Навигация по сотрудникам">
             <span>Показано <b>{{ employees|length }}</b> из <b>{{ employee_count }}</b></span>
@@ -557,7 +548,7 @@
         </div>
         {% endif %}
 
-        <section class="apple-card schedule-toolbar mb-3" data-dashboard-widget="period" data-widget-label="Период графика" data-schedule-period data-day-count="{{ days|length }}" data-day-labels="{{ days|join('|') }}" data-today-index="{{ today_index }}" aria-label="Период отображения графика">
+        <section class="apple-card schedule-toolbar mb-3" data-dashboard-widget="period" data-widget-label="Период графика" data-schedule-period data-day-count="{{ days|length }}" data-day-labels="{{ days|join('|') }}" data-calendar-start="{{ calendar_first_day }}" data-today-index="{{ today_index }}" aria-label="Период отображения графика">
             <div class="period-summary">
                 <span class="period-eyebrow">Расписание · {{ month_label }}</span>
                 <strong class="period-range" id="periodRange" aria-live="polite">Загрузка периода…</strong>
@@ -603,15 +594,10 @@
                             <div class="fw-bold fs-6"><button type="button" class="employee-name" data-profile-name="{{ emp.name }}" data-profile-role="{{ emp.position }} · {{ emp.role }}" data-profile-phone="{{ (emp.phone or 'Не указан') if current_user.role in ['Админ', 'Менеджер', 'Оператор'] or current_user.id == emp.id else 'Скрыт' }}" data-profile-email="{{ (emp.email or 'Не указан') if current_user.role in ['Админ', 'Менеджер', 'Оператор'] or current_user.id == emp.id else 'Скрыт' }}" data-profile-login="{{ emp.username if current_user.role == 'Админ' else '' }}" data-show-login="{{ 1 if current_user.role == 'Админ' else 0 }}" data-bs-toggle="modal" data-bs-target="#employeeProfileModal">{{ emp.name }}</button></div>
                             <div class="text-secondary small mb-3">{{ emp.position }} · доступ: {{ emp.role }}</div>
 
-                            <!-- БЛОК АНАЛИТИКИ -->
-                            <div class="bg-light p-2 rounded-3 mb-3 border" style="font-size: 0.75rem;">
-                                <div class="d-flex justify-content-between text-secondary mb-1">
-                                    <span>Отработано часов:</span><b class="text-dark">{{ emp.work_hours }} ч.</b>
-                                </div>
+                            <div class="employee-metrics" aria-label="Показатели сотрудника">
+                                <div class="employee-metric"><span>Часы</span><strong>{{ emp.work_hours }} ч</strong></div>
                                 {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
-                                <div class="d-flex justify-content-between text-secondary">
-                                    <span>Зарплата:</span><b class="text-success">{{ "{:,.0f}".format(emp.salary).replace(',', ' ') }} ₽</b>
-                                </div>
+                                <div class="employee-metric"><span>Начислено</span><strong class="text-success">{{ "{:,.0f}".format(emp.salary).replace(',', ' ') }} ₽</strong></div>
                                 {% endif %}
                             </div>
 
@@ -636,7 +622,8 @@
                                     {% set status = statuses[i] if statuses|length > i else 'В' %}
                                     <div class="day-block text-center d-flex flex-column justify-content-between" data-day-index="{{ i }}">
                                         <div>
-                                            <div class="day-label text-secondary fw-semibold mb-2">{{ days[i] }}</div>
+                                            <div class="day-date"><span class="day-number">{{ i + 1 }}</span></div>
+                                            <span class="day-weekday" data-weekday-label aria-hidden="true"></span>
                                             {% if status in ['Р', 'Д'] %}
                                                 <span class="badge shift-chip shift-day w-100 mb-2 rounded-pill">День</span>
                                             {% elif status in ['8', '11', '22'] %}
@@ -959,7 +946,7 @@
         const launcherGrid = document.getElementById('launcherGrid');
         const launcherHint = document.getElementById('launcherEditHint');
         const launcherDone = document.getElementById('launcherDone');
-        const defaultIconOrder = ['schedule', 'staffing', 'requests', 'add-employee', 'access', 'settings', 'profile'];
+        const defaultIconOrder = ['schedule', 'staffing', 'requests', 'add-employee', 'add-list', 'access', 'settings', 'profile'];
         const launcherIcons = () => launcherGrid ? [...launcherGrid.querySelectorAll('.launcher-icon')] : [];
         const saveIconOrder = () => savePreference({
             dashboard_layout: JSON.stringify(launcherIcons().map((icon) => icon.dataset.appIcon))
@@ -1106,7 +1093,7 @@
 
         const dashboard = document.getElementById('dashboardContent');
         const blockToolbar = document.getElementById('blockEditToolbar');
-        const defaultWidgetOrder = ['demo-banner', 'welcome', 'notice', 'today', 'leave-requests', 'overview', 'staffing', 'management', 'roster-meta', 'period', 'schedule'];
+        const defaultWidgetOrder = ['welcome', 'notice', 'today', 'leave-requests', 'overview', 'staffing', 'roster-meta', 'period', 'schedule'];
         const dashboardWidgets = () => dashboard ? [...dashboard.querySelectorAll(':scope > [data-dashboard-widget]')] : [];
         const widgetId = (element) => element?.dataset.dashboardWidget;
         const saveWidgetOrder = () => savePreference({ dashboard_widget_layout: JSON.stringify(dashboardWidgets().map(widgetId)) });
@@ -1310,6 +1297,17 @@
             let weekStart = Math.min(maxWeekStart, Math.floor(todayIndex / 7) * 7);
             let periodMode = {{ preferences.calendar_view|tojson }};
             const dayBlocks = [...document.querySelectorAll('.day-block[data-day-index]')];
+            const calendarParts = (periodControl.dataset.calendarStart || '').split('-').map(Number);
+            const weekdayNames = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+            if (calendarParts.length === 3 && calendarParts.every(Number.isFinite)) {
+                dayBlocks.forEach((block) => {
+                    const dayDate = new Date(calendarParts[0], calendarParts[1] - 1, Number(block.dataset.dayIndex) + 1);
+                    const weekday = dayDate.getDay();
+                    const label = block.querySelector('[data-weekday-label]');
+                    if (label) label.textContent = weekdayNames[weekday];
+                    block.classList.toggle('is-weekend', weekday === 0 || weekday === 6);
+                });
+            }
             const rangeLabel = document.getElementById('periodRange');
             const hintLabel = document.getElementById('periodHint');
             const modeButtons = [...periodControl.querySelectorAll('[data-period-mode]')];

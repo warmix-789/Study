@@ -130,7 +130,10 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertIn("человек на смене".encode(), response.content)
         self.assertIn("+7 999 111-22-33".encode(), response.content)
         self.assertIn("worker-private@example.test".encode(), response.content)
-        self.assertIn("Зарплата:".encode(), response.content)
+        self.assertIn("Начислено".encode(), response.content)
+        self.assertIn('class="launcher-tools"'.encode(), response.content)
+        self.assertIn('data-calendar-start="'.encode(), response.content)
+        self.assertNotIn('management-toolbar'.encode(), response.content)
 
     def test_preferences_are_saved_per_employee_and_applied(self):
         self._login(self.client, "worker_test")
@@ -265,6 +268,8 @@ class ScheduleFeatureTests(unittest.TestCase):
         admin_page = self.client.get("/")
         self.assertEqual(admin_page.status_code, 200)
         self.assertIn("Добавить сотрудников в приложении".encode(), admin_page.content)
+        self.assertIn('data-app-icon="add-list"'.encode(), admin_page.content)
+        self.assertIn('data-app-icon="access"'.encode(), admin_page.content)
         self.assertIn('value="Сотрудник"'.encode(), admin_page.content)
         self.assertIn('value="Оператор"'.encode(), admin_page.content)
         self.assertIn('value="Менеджер"'.encode(), admin_page.content)
