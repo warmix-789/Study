@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from typing import Optional
 import calendar
 import ipaddress
+import json
 import os
 import re
 import secrets
@@ -54,6 +55,15 @@ if "employees" in inspect(engine).get_table_names():
             "Set DATABASE_URL to the intended database, back it up, then run "
             "APP_SCHEMA_MIGRATION=1 python migrate_employee_settings.py."
         )
+    table_names = set(inspect(engine).get_table_names())
+    if "employee_preferences" in table_names:
+        preference_columns = {column["name"] for column in inspect(engine).get_columns("employee_preferences")}
+        if "dashboard_layout" not in preference_columns:
+            raise RuntimeError(
+                "Database schema needs an explicit backup and migration; missing employee_preferences.dashboard_layout. "
+                "Set DATABASE_URL to the intended database, back it up, then run "
+                "APP_SCHEMA_MIGRATION=1 python migrate_employee_settings.py."
+            )
 app = FastAPI(title="График работы")
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
@@ -193,6 +203,25 @@ SCHEDULE_TEMPLATES = {
     "5_2": ["Д", "Д", "Д", "Д", "Д", "В", "В"],
     "2_2_night": ["Н", "Н", "В", "В"],
 }
+DASHBOARD_WIDGET_ORDER = (
+    "demo-banner", "welcome", "notice", "today", "leave-requests", "overview",
+    "staffing", "management", "roster-meta", "period", "schedule",
+)
+
+
+def normalize_dashboard_order(value):
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except (TypeError, ValueError):
+            value = []
+    if not isinstance(value, list):
+        value = []
+    selected = []
+    for item in value:
+        if isinstance(item, str) and item in DASHBOARD_WIDGET_ORDER and item not in selected:
+            selected.append(item)
+    return selected + [item for item in DASHBOARD_WIDGET_ORDER if item not in selected]
 _CYRILLIC_TO_LATIN = str.maketrans({
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
     "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
@@ -559,6 +588,7 @@ def get_employees_page(
             "calendar_first_day": date(CALENDAR_YEAR, CALENDAR_MONTH, 1).isoformat(),
             "calendar_last_day": date(CALENDAR_YEAR, CALENDAR_MONTH, len(DAYS)).isoformat(),
             "preferences": user_preferences,
+            "dashboard_order": normalize_dashboard_order(user_preferences.dashboard_layout),
             "demo_mode": DEMO_MODE,
             "welcome": bool(welcome),
             "notice_text": {
@@ -608,6 +638,21 @@ async def save_preferences(
         if calendar_view not in {"week", "month"}:
             raise HTTPException(400, detail="Недопустимый режим календаря.")
         preferences.calendar_view = calendar_view
+    if "dashboard_layout" in form:
+        raw_layout = str(form.get("dashboard_layout", ""))
+        if len(raw_layout) > 4096:
+            raise HTTPException(400, detail="Настройка расположения блоков слишком длинная.")
+        try:
+            layout = json.loads(raw_layout)
+        except (TypeError, ValueError):
+            raise HTTPException(400, detail="Не удалось прочитать порядок блоков.")
+        if not isinstance(layout, list) or any(not isinstance(item, str) for item in layout):
+            raise HTTPException(400, detail="Некорректный порядок блоков.")
+        if any(item not in DASHBOARD_WIDGET_ORDER for item in layout):
+            raise HTTPException(400, detail="В настройках есть неизвестный блок.")
+        preferences.dashboard_layout = json.dumps(
+            normalize_dashboard_order(layout), ensure_ascii=False, separators=(",", ":")
+        )
 
     boolean_fields = {
         "compact_schedule": "compact_schedule",

@@ -1,5 +1,6 @@
 """Integration tests for database-driven staffing and in-app preferences."""
 
+import json
 import os
 import sys
 import tempfile
@@ -135,11 +136,22 @@ class ScheduleFeatureTests(unittest.TestCase):
         self._login(self.client, "worker_test")
         saved = self.client.post(
             "/save-preferences",
-            data={"theme": "dark", "calendar_view": "month", "compact_schedule": "1"},
+            data={
+                "theme": "dark",
+                "calendar_view": "month",
+                "compact_schedule": "1",
+                "dashboard_layout": '["schedule","overview"]',
+            },
             headers={"X-Requested-With": "XMLHttpRequest"},
         )
         self.assertEqual(saved.status_code, 200)
         self.assertTrue(saved.json()["ok"])
+        invalid_layout = self.client.post(
+            "/save-preferences",
+            data={"dashboard_layout": '["unknown-widget"]'},
+            headers={"X-Requested-With": "XMLHttpRequest"},
+        )
+        self.assertEqual(invalid_layout.status_code, 400)
         page = self.client.get("/")
         self.assertEqual(page.status_code, 200)
         self.assertIn('data-theme="dark"'.encode(), page.content)
@@ -148,6 +160,7 @@ class ScheduleFeatureTests(unittest.TestCase):
             prefs = db.query(models.EmployeePreference).filter_by(employee_id=self.worker_id).one()
             self.assertEqual(prefs.calendar_view, "month")
             self.assertTrue(prefs.compact_schedule)
+            self.assertEqual(json.loads(prefs.dashboard_layout)[:2], ["schedule", "overview"])
 
     def test_shift_reminders_cover_today_and_tomorrow_and_respect_opt_out(self):
         self._login(self.client, "worker_test")
