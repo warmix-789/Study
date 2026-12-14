@@ -140,7 +140,7 @@ class ScheduleFeatureTests(unittest.TestCase):
                 "theme": "dark",
                 "calendar_view": "month",
                 "compact_schedule": "1",
-                "dashboard_layout": '["schedule","overview"]',
+                "dashboard_layout": '["profile","schedule"]',
             },
             headers={"X-Requested-With": "XMLHttpRequest"},
         )
@@ -156,11 +156,13 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn('data-theme="dark"'.encode(), page.content)
         self.assertIn("compact-ui".encode(), page.content)
+        self.assertIn('data-app-icon="schedule"'.encode(), page.content)
+        self.assertIn('id="launcherGrid"'.encode(), page.content)
         with SessionLocal() as db:
             prefs = db.query(models.EmployeePreference).filter_by(employee_id=self.worker_id).one()
             self.assertEqual(prefs.calendar_view, "month")
             self.assertTrue(prefs.compact_schedule)
-            self.assertEqual(json.loads(prefs.dashboard_layout)[:2], ["schedule", "overview"])
+            self.assertEqual(json.loads(prefs.dashboard_layout)[:2], ["profile", "schedule"])
 
     def test_shift_reminders_cover_today_and_tomorrow_and_respect_opt_out(self):
         self._login(self.client, "worker_test")

@@ -203,9 +203,8 @@ SCHEDULE_TEMPLATES = {
     "5_2": ["Д", "Д", "Д", "Д", "Д", "В", "В"],
     "2_2_night": ["Н", "Н", "В", "В"],
 }
-DASHBOARD_WIDGET_ORDER = (
-    "demo-banner", "welcome", "notice", "today", "leave-requests", "overview",
-    "staffing", "management", "roster-meta", "period", "schedule",
+DASHBOARD_ICON_ORDER = (
+    "schedule", "staffing", "requests", "add-employee", "access", "settings", "profile",
 )
 
 
@@ -219,9 +218,9 @@ def normalize_dashboard_order(value):
         value = []
     selected = []
     for item in value:
-        if isinstance(item, str) and item in DASHBOARD_WIDGET_ORDER and item not in selected:
+        if isinstance(item, str) and item in DASHBOARD_ICON_ORDER and item not in selected:
             selected.append(item)
-    return selected + [item for item in DASHBOARD_WIDGET_ORDER if item not in selected]
+    return selected + [item for item in DASHBOARD_ICON_ORDER if item not in selected]
 _CYRILLIC_TO_LATIN = str.maketrans({
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
     "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
@@ -648,7 +647,7 @@ async def save_preferences(
             raise HTTPException(400, detail="Не удалось прочитать порядок блоков.")
         if not isinstance(layout, list) or any(not isinstance(item, str) for item in layout):
             raise HTTPException(400, detail="Некорректный порядок блоков.")
-        if any(item not in DASHBOARD_WIDGET_ORDER for item in layout):
+        if any(item not in DASHBOARD_ICON_ORDER for item in layout):
             raise HTTPException(400, detail="В настройках есть неизвестный блок.")
         preferences.dashboard_layout = json.dumps(
             normalize_dashboard_order(layout), ensure_ascii=False, separators=(",", ":")
