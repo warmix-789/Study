@@ -318,6 +318,30 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertIn("График изменён".encode(), page.content)
         self.assertIn("ночная смена".encode(), page.content)
 
+    def test_worker_gets_specific_notifications_for_day_night_and_custom_hours(self):
+        self._login(self.client, "operator_test")
+        changes = [
+            (0, "Д:9.5", "дневная смена на 9.5 ч"),
+            (1, "Н:11", "ночная смена на 11 ч"),
+            (2, "10.5", "смена на 10.5 ч"),
+        ]
+        for day_index, new_shift, _ in changes:
+            response = self.client.post(
+                f"/update-shift/{self.worker_id}/{day_index}",
+                data={"new_shift": new_shift},
+            )
+            self.assertEqual(response.status_code, 303)
+
+        worker_client = TestClient(main.app, follow_redirects=False)
+        self._login(worker_client, "worker_test")
+        page = worker_client.get("/")
+        self.assertEqual(page.status_code, 200)
+        for _, _, label in changes:
+            self.assertIn(label.encode(), page.content)
+        self.assertIn("на 9.5 ч".encode(), page.content)
+        self.assertIn("на 11 ч".encode(), page.content)
+        self.assertIn("на 10.5 ч".encode(), page.content)
+
     def test_leave_request_notifies_operator_and_decision_notifies_worker(self):
         worker_client = TestClient(main.app, follow_redirects=False)
         self._login(worker_client, "worker_test")
