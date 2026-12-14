@@ -366,7 +366,12 @@
         .shift-choice.is-selected .shift-choice-card { border-color: var(--brand-color); background: color-mix(in srgb,var(--brand-color) 11%,var(--card-bg)); box-shadow: 0 0 0 2px color-mix(in srgb,var(--brand-color) 12%,transparent); }
         .shift-choice input:focus-visible + .shift-choice-card { outline: 3px solid var(--brand-color); outline-offset: 2px; }
         .shift-choice-icon { font-size: 1.05rem; }
-        .custom-shift-hours { margin-top: 14px; padding: 13px; border: 1px solid var(--card-border); border-radius: 15px; background: color-mix(in srgb,var(--card-bg) 82%,var(--bg-color)); }
+        .custom-hours-toggle { display: flex; align-items: center; gap: 10px; margin-top: 13px; padding: 11px 12px; border: 1px solid var(--card-border); border-radius: 14px; background: var(--bg-color); cursor: pointer; }
+        .custom-hours-toggle input { width: 18px; height: 18px; accent-color: var(--brand-color); }
+        .custom-hours-toggle span { display: grid; gap: 2px; color: var(--text-color); font-size: .82rem; }
+        .custom-hours-toggle small { color: var(--muted-color); font-size: .72rem; }
+        .custom-hours-toggle.is-disabled { opacity: .52; }
+        .custom-shift-hours { margin-top: 12px; padding: 13px; border: 1px solid var(--card-border); border-radius: 15px; background: color-mix(in srgb,var(--card-bg) 82%,var(--bg-color)); }
         .custom-shift-hours[hidden] { display: none; }
         .shift-editor-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
         .shift-editor-actions .btn { min-height: 43px; padding-inline: 16px; }
@@ -692,12 +697,12 @@
                                         <div>
                                             <div class="day-date"><span class="day-number">{{ i + 1 }}</span></div>
                                             <span class="day-weekday" data-weekday-label aria-hidden="true"></span>
-                                            {% if status in ['Р', 'Д'] %}
-                                                <span class="badge shift-chip shift-day w-100 mb-2 rounded-pill">День</span>
+                                            {% if status in ['Р', 'Д'] or status.startswith('Д:') %}
+                                                <span class="badge shift-chip shift-day w-100 mb-2 rounded-pill">День{% if status.startswith('Д:') %} · {{ status.split(':', 1)[1] }} ч{% endif %}</span>
+                                            {% elif status == 'Н' or status.startswith('Н:') %}
+                                                <span class="badge shift-chip shift-night w-100 mb-2 rounded-pill">Ночь{% if status.startswith('Н:') %} · {{ status.split(':', 1)[1] }} ч{% endif %}</span>
                                             {% elif status in ['0', '8', '11', '22'] or status|float > 0 %}
                                                 <span class="badge shift-chip shift-hours w-100 mb-2 rounded-pill">{{ status }} ч</span>
-                                            {% elif status == 'Н' %}
-                                                <span class="badge shift-chip shift-night w-100 mb-2 rounded-pill">Ночь</span>
                                             {% elif status == 'В' %}
                                                 <span class="badge shift-chip shift-off w-100 mb-2 rounded-pill">Выходной</span>
                                             {% elif status == 'О' %}
@@ -710,7 +715,7 @@
                                             {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] or (current_user.id == emp.id and status != 'О') %}
                                                 <button type="button" class="btn btn-sm btn-light border apple-btn w-100 edit-shift-trigger" aria-label="Изменить смену: {{ emp.name }}, {{ days[i] }}" title="Изменить смену" data-emp-id="{{ emp.id }}" data-employee-name="{{ emp.name }}" data-day-index="{{ i }}" data-day-label="{{ days[i] }}" data-current-shift="{{ status }}" data-bs-toggle="modal" data-bs-target="#editShiftModal">✎</button>
                                             {% endif %}
-                                            {% if status in ['Р', 'Д', 'Н', '8', '11', '22'] and ((current_user.id == emp.id and current_user.can_request_leave) or current_user.role in ['Админ', 'Менеджер', 'Оператор']) %}
+                                            {% if (status in ['Р', 'Д', 'Н', '8', '11', '22'] or status.startswith('Д:') or status.startswith('Н:')) and ((current_user.id == emp.id and current_user.can_request_leave) or current_user.role in ['Админ', 'Менеджер', 'Оператор']) %}
                                                 <form action="/request-leave/{{ emp.id }}/{{ i }}" method="post" class="m-0 leave-form">
                                                     <button type="submit" class="btn btn-outline-primary apple-btn leave-action" aria-label="Запросить отгул: {{ days[i] }}" title="Запросить отгул">Отгул</button>
                                                 </form>
@@ -856,6 +861,7 @@
                         <label class="shift-choice"><input type="radio" name="shift_choice" value="0"><span class="shift-choice-card"><span class="shift-choice-icon">—</span><span>0 часов</span></span></label>
                         {% endif %}
                     </div>
+                    <label class="custom-hours-toggle" id="customHoursToggleLabel"><input id="customHoursToggle" type="checkbox"><span><strong>Свои часы для смены</strong><small>Можно сочетать с дневной или ночной</small></span></label>
                     <div id="customShiftHoursGroup" class="custom-shift-hours" hidden>
                         <label for="customShiftHours" class="form-label">Продолжительность смены</label>
                         <div class="input-group"><input id="customShiftHours" type="number" class="form-control" min="1" max="24" step="0.5" inputmode="decimal" placeholder="Например, 8"><span class="input-group-text">ч</span></div>
@@ -1501,19 +1507,28 @@
         const shiftChoiceInputs = [...document.querySelectorAll('[name="shift_choice"]')];
         const customShiftHoursGroup = document.getElementById('customShiftHoursGroup');
         const customShiftHours = document.getElementById('customShiftHours');
+        const customHoursToggle = document.getElementById('customHoursToggle');
+        const customHoursToggleLabel = document.getElementById('customHoursToggleLabel');
         const editShiftValue = document.getElementById('editShiftValue');
         const syncShiftChoice = () => {
             const selected = shiftChoiceInputs.find((input) => input.checked)?.value || 'В';
-            const custom = selected === 'hours';
+            const canCombine = ['Д', 'Н'].includes(selected);
+            const custom = selected === 'hours' || (canCombine && customHoursToggle?.checked);
+            if (customHoursToggle) customHoursToggle.disabled = !canCombine;
+            customHoursToggleLabel?.classList.toggle('is-disabled', !canCombine);
             if (customShiftHoursGroup) customShiftHoursGroup.hidden = !custom;
             if (customShiftHours) {
                 customShiftHours.required = custom;
                 customShiftHours.disabled = !custom;
             }
-            if (editShiftValue) editShiftValue.value = custom ? (customShiftHours?.value || '') : selected;
+            if (editShiftValue) {
+                const hours = customShiftHours?.value || '';
+                editShiftValue.value = !custom ? selected : !hours ? '' : selected === 'hours' ? hours : `${selected}:${hours}`;
+            }
             shiftChoiceInputs.forEach((input) => input.closest('.shift-choice')?.classList.toggle('is-selected', input.checked));
         };
         shiftChoiceInputs.forEach((input) => input.addEventListener('change', syncShiftChoice));
+        customHoursToggle?.addEventListener('change', syncShiftChoice);
         customShiftHours?.addEventListener('input', syncShiftChoice);
         if (editShiftForm) {
             document.addEventListener('click', (event) => {
@@ -1523,10 +1538,16 @@
                 editShiftForm.action = `/update-shift/${encodeURIComponent(data.empId)}/${encodeURIComponent(data.dayIndex)}`;
                 document.getElementById('editShiftLabel').textContent = `${data.employeeName} — ${data.dayLabel}`;
                 const current = data.currentShift === 'Р' ? 'Д' : data.currentShift;
-                const knownChoice = shiftChoiceInputs.some((input) => input.value === current);
-                const selectedValue = knownChoice ? current : 'hours';
+                const typedHoursMatch = current.match(/^([ДН]):(\d+(?:\.\d+)?)$/);
+                const baseValue = typedHoursMatch ? typedHoursMatch[1] : current;
+                const knownChoice = shiftChoiceInputs.some((input) => input.value === baseValue);
+                const selectedValue = knownChoice ? baseValue : 'hours';
                 shiftChoiceInputs.forEach((input) => { input.checked = input.value === selectedValue; });
-                if (customShiftHours) { const numericShift = Number(current); customShiftHours.value = selectedValue === 'hours' && Number.isFinite(numericShift) && numericShift > 0 ? String(numericShift) : ''; }
+                if (customHoursToggle) customHoursToggle.checked = Boolean(typedHoursMatch);
+                if (customShiftHours) {
+                    const numericShift = Number(typedHoursMatch?.[2] || current);
+                    customShiftHours.value = (selectedValue === 'hours' || typedHoursMatch) && Number.isFinite(numericShift) && numericShift > 0 ? String(numericShift) : '';
+                }
                 syncShiftChoice();
             });
         }

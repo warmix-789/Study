@@ -136,6 +136,7 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertIn('data-calendar-start="'.encode(), response.content)
         self.assertIn('id="backToLauncher"'.encode(), response.content)
         self.assertIn('id="myScheduleModal"'.encode(), response.content)
+        self.assertIn('id="customHoursToggle"'.encode(), response.content)
         self.assertIn('data-app-icon="my-schedule"'.encode(), response.content)
         self.assertIn('.dark-theme .form-text'.encode(), response.content)
         self.assertNotIn('management-toolbar'.encode(), response.content)
@@ -161,6 +162,18 @@ class ScheduleFeatureTests(unittest.TestCase):
         with SessionLocal() as db:
             worker = db.query(models.Employee).filter_by(id=self.worker_id).one()
             self.assertEqual(worker.schedule.split()[day_index], "10.5")
+        combined = self.client.post(
+            f"/update-shift/{self.worker_id}/{day_index}",
+            data={"new_shift": "Д:9.5"},
+        )
+        self.assertEqual(combined.status_code, 303)
+        with SessionLocal() as db:
+            worker = db.query(models.Employee).filter_by(id=self.worker_id).one()
+            self.assertEqual(worker.schedule.split()[day_index], "Д:9.5")
+            self.assertEqual(main.shift_hours("Д:9.5"), 9.5)
+            self.assertEqual(main.describe_shift("Д:9.5"), "дневная смена на 9.5 ч")
+            staffing = main.build_shift_summary([worker], day_index)
+            self.assertEqual(staffing["counts"]["Дневная"], 1)
         denied = self.client.post(
             f"/update-shift/{self.manager_id}/{day_index}",
             data={"new_shift": "8"},

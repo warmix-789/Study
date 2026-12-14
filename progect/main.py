@@ -176,15 +176,33 @@ def get_db():
     finally: db.close()
 
 def shift_hours(value: str) -> float:
-    """Return hours for both legacy shift labels and numeric hour values."""
+    """Return hours for legacy labels, numeric shifts, and typed custom-hour shifts."""
     if value in {"Д", "Н"}:
         return 12
     if value == "Р":
         return 8
+    if isinstance(value, str) and value.startswith(("Д:", "Н:")):
+        value = value.split(":", 1)[1]
     try:
         return float(value)
     except (TypeError, ValueError):
         return 0
+
+
+def describe_shift(value: str) -> str:
+    if value in {"Д", "Р"}:
+        return "дневная смена"
+    if value == "Н":
+        return "ночная смена"
+    if value.startswith("Д:"):
+        return f"дневная смена на {shift_hours(value):g} ч"
+    if value.startswith("Н:"):
+        return f"ночная смена на {shift_hours(value):g} ч"
+    if value == "В":
+        return "выходной"
+    if value == "О":
+        return "отгул"
+    return f"смена на {shift_hours(value):g} ч"
 
 
 def employee_shifts(employee):
@@ -340,7 +358,7 @@ def ensure_shift_reminders(db: Session, employee: models.Employee, preferences) 
             continue
         shift_date = date(CALENDAR_YEAR, CALENDAR_MONTH, day_index + 1)
         day_label = "сегодня" if day_index == TODAY_INDEX else "завтра"
-        shift_label = "дневная" if shift in {"Д", "Р"} else "ночная" if shift == "Н" else f"{shift}-часовая"
+        shift_label = "дневная" if shift in {"Д", "Р"} or shift.startswith("Д:") else "ночная" if shift == "Н" or shift.startswith("Н:") else f"{shift_hours(shift):g}-часовая"
         add_notification_once(
             db,
             employee.id,
@@ -353,9 +371,9 @@ def build_shift_summary(employees, day_index: int):
     for employee in employees:
         shifts = employee_shifts(employee)
         code = shifts[day_index] if day_index < len(shifts) else "В"
-        if code in {"Д", "Р"}:
+        if code in {"Д", "Р"} or code.startswith("Д:"):
             group = "Дневная"
-        elif code == "Н":
+        elif code == "Н" or code.startswith("Н:"):
             group = "Ночная"
         elif code == "О":
             group = "Отгул"
@@ -878,7 +896,11 @@ def update_shift(
     if not 0 <= day_index < len(DAYS):
         raise HTTPException(400, detail="Некорректная дата.")
     if new_shift not in allowed_shifts:
-        new_shift = normalize_hours_input(new_shift)
+        typed_shift = re.fullmatch(r"([ДН]):(.+)", new_shift)
+        if typed_shift:
+            new_shift = f"{typed_shift.group(1)}:{normalize_hours_input(typed_shift.group(2))}"
+        else:
+            new_shift = normalize_hours_input(new_shift)
     if new_shift == "О" and not is_manager:
         raise HTTPException(403, detail="Отгул должен быть подтверждён руководителем.")
     old_shift = schedule[day_index]
@@ -890,20 +912,8 @@ def update_shift(
         employee_preferences = get_preferences(db, employee.id)
         if employee_preferences.notify_shift_changes:
             shift_date = date(CALENDAR_YEAR, CALENDAR_MONTH, day_index + 1)
-            shift_name = {
-                "Д": "дневная смена",
-                "Р": "дневная смена",
-                "Н": "ночная смена",
-                "В": "выходной",
-                "О": "отгул",
-            }.get(new_shift, f"смена на {new_shift} ч")
-            old_shift_name = {
-                "Д": "дневная смена",
-                "Р": "дневная смена",
-                "Н": "ночная смена",
-                "В": "выходной",
-                "О": "отгул",
-            }.get(old_shift, f"смена на {old_shift} ч")
+            shift_name = describe_shift(new_shift)
+            old_shift_name = describe_shift(old_shift)
             add_notification_once(
                 db,
                 employee.id,
@@ -1111,7 +1121,7 @@ def export_calendar(
         return RedirectResponse(url="/login", status_code=303)
     ics_content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Company Schedule//RU"]
     for i, shift in enumerate(employee_shifts(current_user)):
-        if shift in ["Д", "Н", "Р"]:
+        if shift in ["Д", "Н", "Р"] or shift.startswith(("Д:", "Н:")):
             day_index = i + 1
             d_str = f"{CALENDAR_YEAR}{CALENDAR_MONTH:02d}{day_index:02d}"
             ics_content.extend([
