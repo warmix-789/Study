@@ -1,5 +1,7 @@
 fastapi>=0.115,<1
 uvicorn[standard]>=0.30,<1
 sqlalchemy>=2.0,<3
+sqlcipher3-binary>=0.6,<0.7; sys_platform == "linux"
+sqlcipher3>=0.6.5,<0.7; sys_platform != "linux"
 jinja2>=3.1,<4
 python-multipart>=0.0.9
