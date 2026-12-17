@@ -769,7 +769,7 @@
                         <hr class="my-4">
                         <div class="mb-4">
                             <label class="form-label text-secondary small fw-semibold">Новый пароль (оставьте пустым, если не хотите менять)</label>
-                            <input type="password" name="new_password" class="form-control rounded-4 px-3 py-2" placeholder="Минимум 12 символов" minlength="12" autocomplete="new-password">
+                            <input type="password" name="new_password" class="form-control rounded-4 px-3 py-2" placeholder="Минимум 12 символов" minlength="12" maxlength="1024" autocomplete="new-password">
                         </div>
                         <button type="submit" class="btn btn-dark w-100 apple-btn py-2 fs-6">Сохранить изменения</button>
                     </form>
@@ -1010,7 +1010,7 @@
                             </form>
                             <details class="access-password-details"><summary>Сменить пароль</summary>
                                 <form action="/reset-password/{{ emp.id }}" method="post" class="access-password-form">
-                                    <input type="password" name="new_password" class="form-control" minlength="12" autocomplete="new-password" placeholder="Минимум 12 символов" aria-label="Новый пароль для {{ emp.name }}" required>
+                                    <input type="password" name="new_password" class="form-control" minlength="12" maxlength="1024" autocomplete="new-password" placeholder="Минимум 12 символов" aria-label="Новый пароль для {{ emp.name }}" required>
                                     <button type="submit" class="btn btn-outline-danger apple-btn">Задать пароль</button>
                                 </form>
                             </details>

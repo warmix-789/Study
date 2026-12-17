@@ -44,16 +44,15 @@ def create_database_engine(database_url, encryption_key=None, app_env=None):
         engine_options["module"] = sqlcipher3
 
     engine = create_engine(database_url, **engine_options)
-    if key:
-        quoted_key = key.lower()
+    quoted_key = key.lower() if key else None
 
-        @event.listens_for(engine, "connect")
-        def configure_sqlcipher(dbapi_connection, _connection_record):
-            cursor = dbapi_connection.cursor()
-            try:
+    @event.listens_for(engine, "connect")
+    def configure_sqlite(dbapi_connection, _connection_record):
+        cursor = dbapi_connection.cursor()
+        try:
+            if quoted_key:
                 cursor.execute(f'PRAGMA key = "x\'{quoted_key}\'"')
                 cursor.execute("PRAGMA cipher_memory_security = ON")
-                cursor.execute("PRAGMA temp_store = MEMORY")
                 cursor.execute("PRAGMA secure_delete = ON")
                 database_path = engine.url.database
                 if (
@@ -67,11 +66,15 @@ def create_database_engine(database_url, encryption_key=None, app_env=None):
                     except OSError as exc:
                         if environment == "production":
                             raise RuntimeError("Cannot restrict SQLCipher database file permissions in production.") from exc
+            cursor.execute("PRAGMA foreign_keys = ON")
+            cursor.execute("PRAGMA busy_timeout = 5000")
+            cursor.execute("PRAGMA temp_store = MEMORY")
+            if quoted_key:
                 # Fail immediately on a wrong key or a plaintext database. Without
                 # this read, SQLite can appear to connect before touching a page.
                 cursor.execute("SELECT count(*) FROM sqlite_master").fetchone()
-            finally:
-                cursor.close()
+        finally:
+            cursor.close()
 
     return engine
 

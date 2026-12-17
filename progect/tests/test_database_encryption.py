@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
@@ -104,6 +105,27 @@ class DatabaseEncryptionTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotEqual(path.read_bytes()[:16], b"SQLite format 3\x00")
+
+    def test_plain_sqlite_enables_foreign_keys_and_busy_timeout(self):
+        create_database_engine = self.engine_factory()
+        engine = create_database_engine(
+            f"sqlite:///{self.root / 'plain.db'}",
+            encryption_key="",
+            app_env="development",
+        )
+        try:
+            with engine.connect() as connection:
+                self.assertEqual(connection.exec_driver_sql("PRAGMA foreign_keys").scalar_one(), 1)
+                self.assertEqual(connection.exec_driver_sql("PRAGMA busy_timeout").scalar_one(), 5000)
+                connection.exec_driver_sql("CREATE TABLE parent (id INTEGER PRIMARY KEY)")
+                connection.exec_driver_sql(
+                    "CREATE TABLE child (parent_id INTEGER REFERENCES parent(id))"
+                )
+                with self.assertRaises(IntegrityError):
+                    with connection.begin_nested():
+                        connection.exec_driver_sql("INSERT INTO child(parent_id) VALUES (999)")
+        finally:
+            engine.dispose()
 
     def test_production_sqlite_refuses_to_start_without_encryption_key(self):
         create_database_engine = self.engine_factory()

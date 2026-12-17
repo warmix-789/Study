@@ -10,6 +10,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from sqlalchemy import inspect
+
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
 _TEST_STORAGE = tempfile.TemporaryDirectory(prefix="schedule-features-")
@@ -120,6 +122,22 @@ class ScheduleFeatureTests(unittest.TestCase):
             with patch.object(main, "APP_ENV", "production"):
                 self.assertFalse(main._allow_null_origin_for_local_development(request, "127.0.0.1:8010"))
 
+    def test_schedule_query_indexes_exist(self):
+        inspector = inspect(main.engine)
+        notification_indexes = {item["name"] for item in inspector.get_indexes("notifications")}
+        leave_indexes = {item["name"] for item in inspector.get_indexes("leave_requests")}
+        self.assertIn("ix_notifications_employee_unread_id", notification_indexes)
+        self.assertIn("ix_leave_requests_status_day", leave_indexes)
+
+    def test_oversized_login_input_is_rejected_without_password_hash_work(self):
+        with patch.object(main, "verify_password", side_effect=AssertionError("hash verification should not run")):
+            response = self.client.post(
+                "/login",
+                data={"username": "worker_test", "password": "x" * 1025},
+            )
+        self.assertEqual(response.status_code, 401)
+        self.assertIn("Неверный логин или пароль".encode(), response.content)
+
     def test_login_is_rate_limited_and_cross_origin_posts_are_rejected(self):
         for _ in range(5):
             failed = self.client.post("/login", data={"username": "unknown_security_test", "password": "wrong"})
@@ -148,6 +166,7 @@ class ScheduleFeatureTests(unittest.TestCase):
         selected = date(main.CALENDAR_YEAR, main.CALENDAR_MONTH, main.TODAY_INDEX + 1)
         response = self.client.get("/", params={"summary_date": selected.isoformat()})
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get("cache-control"), "no-store")
         self.assertIn("Состав смены".encode(), response.content)
         self.assertIn("Тестовый сотрудник".encode(), response.content)
         self.assertIn('class="staffing-person"'.encode(), response.content)

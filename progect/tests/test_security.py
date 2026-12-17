@@ -4,15 +4,38 @@ import unittest
 from unittest.mock import patch
 
 from security import (
+    LOGIN_RATE_WINDOW_SECONDS,
+    _LOGIN_FAILURES,
+    _LOGIN_LOCK,
     create_session_token,
     hash_password,
+    login_retry_after,
     needs_password_rehash,
     read_session_token,
+    record_login_failure,
     verify_password,
 )
 
 
 class PasswordSecurityTests(unittest.TestCase):
+    def test_login_rate_limit_storage_is_bounded_and_account_keys_are_obscured(self):
+        with _LOGIN_LOCK:
+            _LOGIN_FAILURES.clear()
+        try:
+            with patch("security.MAX_LOGIN_BUCKETS", 12), patch("security._LOGIN_CLEANUP_INTERVAL", 1):
+                for index in range(40):
+                    record_login_failure(f"192.0.2.{index}", f"private-user-{index}", now=1000)
+                self.assertLessEqual(len(_LOGIN_FAILURES), 12)
+                self.assertFalse(any("private-user" in key for key in _LOGIN_FAILURES))
+                for _ in range(5):
+                    record_login_failure("192.0.2.39", "private-user-39", now=2000)
+                self.assertEqual(login_retry_after("192.0.2.39", "private-user-39", now=2001), LOGIN_RATE_WINDOW_SECONDS - 1)
+                record_login_failure("192.0.2.100", "new-user", now=2000 + LOGIN_RATE_WINDOW_SECONDS + 1)
+                self.assertLessEqual(len(_LOGIN_FAILURES), 12)
+        finally:
+            with _LOGIN_LOCK:
+                _LOGIN_FAILURES.clear()
+
     def test_salted_hash_verifies_without_storing_plaintext(self):
         stored = hash_password("correct horse battery staple")
         self.assertNotEqual(stored, "correct horse battery staple")

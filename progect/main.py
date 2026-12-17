@@ -45,6 +45,14 @@ if APP_ENV == "production":
             raise RuntimeError("Production SQLite DATABASE_URL must use an absolute path outside the web root.")
 
 models.Base.metadata.create_all(bind=engine)
+next(
+    index for index in models.Notification.__table__.indexes
+    if index.name == "ix_notifications_employee_unread_id"
+).create(bind=engine, checkfirst=True)
+next(
+    index for index in models.LeaveRequest.__table__.indexes
+    if index.name == "ix_leave_requests_status_day"
+).create(bind=engine, checkfirst=True)
 if "employees" in inspect(engine).get_table_names():
     employee_columns = {column["name"] for column in inspect(engine).get_columns("employees")}
     missing_employee_settings = {"position", "can_edit_profile", "can_request_leave"} - employee_columns
@@ -176,6 +184,8 @@ async def security_headers_and_origin_guard(request: Request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if not request.url.path.startswith("/static/"):
+        response.headers.setdefault("Cache-Control", "no-store")
     content_security_policy = (
         "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; "
         "img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
@@ -496,6 +506,7 @@ def login_user(
     db: Session = Depends(get_db),
 ):
     remote_addr = request.client.host if request.client else "unknown"
+    username = username.strip()
     retry_after = login_retry_after(remote_addr, username)
     if retry_after:
         response = templates.TemplateResponse(
@@ -507,7 +518,16 @@ def login_user(
         response.headers["Retry-After"] = str(retry_after)
         return response
 
-    user = db.query(models.Employee).filter(models.Employee.username == username.strip()).first()
+    if len(username) > 120 or len(password) > 1024:
+        record_login_failure(remote_addr, username)
+        return templates.TemplateResponse(
+            request=request,
+            name="login.html",
+            context={"error": "Неверный логин или пароль", "demo_mode": DEMO_MODE},
+            status_code=401,
+        )
+
+    user = db.query(models.Employee).filter(models.Employee.username == username).first()
     password_hash = user.password_hash if user else _DUMMY_LOGIN_PASSWORD_HASH
     if not user or not verify_password(password, password_hash):
         record_login_failure(remote_addr, username)
@@ -1078,8 +1098,10 @@ def update_profile(
     password_changed = bool(new_password.strip())
     if not current_user.can_edit_profile and not password_changed:
         raise HTTPException(403, detail="Редактирование контактов профиля отключено руководством.")
-    if new_password.strip() and len(new_password) < 12:
+    if new_password.strip() and len(new_password.strip()) < 12:
         raise HTTPException(400, detail="Новый пароль должен содержать не менее 12 символов.")
+    if len(new_password) > 1024:
+        raise HTTPException(400, detail="Новый пароль слишком длинный.")
     if current_user.can_edit_profile:
         current_user.phone = phone.strip()[:50] or None
         current_user.email = email.strip()[:254] or None
@@ -1129,8 +1151,10 @@ def reset_password(
     db: Session = Depends(get_db),
 ):
     require_admin(current_user)
-    if len(new_password) < 12:
+    if len(new_password.strip()) < 12:
         raise HTTPException(400, detail="Новый пароль должен содержать не менее 12 символов.")
+    if len(new_password) > 1024:
+        raise HTTPException(400, detail="Новый пароль слишком длинный.")
     employee = db.query(models.Employee).filter_by(id=emp_id).first()
     if not employee:
         raise HTTPException(404, detail="Сотрудник не найден.")

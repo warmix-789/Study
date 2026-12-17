@@ -130,12 +130,12 @@
         <form action="/login" method="post">
             <div class="field">
                 <label for="username">Логин</label>
-                <input id="username" type="text" name="username" placeholder="Например, user1" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                <input id="username" type="text" name="username" placeholder="Например, user1" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" required>
             </div>
             <div class="field">
                 <label for="password">Пароль</label>
                 <div class="password-wrap">
-                    <input id="password" type="password" name="password" placeholder="Введите пароль" autocomplete="current-password" required>
+                    <input id="password" type="password" name="password" placeholder="Введите пароль" autocomplete="current-password" maxlength="1024" required>
                     <button class="show-password" type="button" aria-label="Показать пароль" aria-pressed="false" title="Показать пароль">◉</button>
                 </div>
             </div>

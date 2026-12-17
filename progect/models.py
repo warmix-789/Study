@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, Text
+from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, Text, Index
 from sqlalchemy.orm import relationship
 from database import Base
 
@@ -46,6 +46,7 @@ class EmployeePreference(Base):
 
 class LeaveRequest(Base):
     __tablename__ = "leave_requests"
+    __table_args__ = (Index("ix_leave_requests_status_day", "status", "day_index"),)
     id = Column(Integer, primary_key=True, index=True)
     employee_id = Column(Integer, ForeignKey("employees.id"))
     day_index = Column(Integer)
@@ -54,6 +55,7 @@ class LeaveRequest(Base):
 
 class Notification(Base):
     __tablename__ = "notifications"
+    __table_args__ = (Index("ix_notifications_employee_unread_id", "employee_id", "is_read", "id"),)
     id = Column(Integer, primary_key=True, index=True)
     employee_id = Column(Integer, ForeignKey("employees.id"))
     message = Column(String)

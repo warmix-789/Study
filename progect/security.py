@@ -9,7 +9,7 @@ import hmac
 import os
 import secrets
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from pathlib import Path
 from threading import Lock
 from typing import Optional
@@ -19,13 +19,36 @@ SESSION_TTL_SECONDS = 12 * 60 * 60
 LOGIN_RATE_WINDOW_SECONDS = 15 * 60
 LOGIN_ACCOUNT_MAX_FAILURES = 5
 LOGIN_IP_MAX_FAILURES = 30
-_LOGIN_FAILURES: dict[str, deque[float]] = {}
+MAX_LOGIN_BUCKETS = 10_000
+_LOGIN_CLEANUP_INTERVAL = 64
+_LOGIN_FAILURES: OrderedDict[str, deque[float]] = OrderedDict()
 _LOGIN_LOCK = Lock()
+_LOGIN_RECORD_COUNT = 0
+_LOGIN_BUCKET_SECRET = secrets.token_bytes(32)
 _SECRET_PATH = Path(__file__).with_name(".session-secret")
 
 
 def _login_bucket_keys(remote_addr: str, username: str) -> tuple[str, str]:
-    return f"ip:{remote_addr}", f"account:{remote_addr}:{username.strip().casefold()[:120]}"
+    remote_addr = str(remote_addr or "unknown")[:64]
+    normalized_username = str(username or "").strip().casefold()[:120]
+    account_digest = hmac.new(
+        _LOGIN_BUCKET_SECRET,
+        f"{remote_addr}:{normalized_username}".encode("utf-8", "replace"),
+        hashlib.sha256,
+    ).hexdigest()
+    return f"ip:{remote_addr}", f"account:{account_digest}"
+
+
+def _prune_login_buckets(now: float) -> None:
+    expired_keys = []
+    for key, bucket in _LOGIN_FAILURES.items():
+        _prune_login_bucket(bucket, now)
+        if not bucket:
+            expired_keys.append(key)
+    for key in expired_keys:
+        _LOGIN_FAILURES.pop(key, None)
+    while len(_LOGIN_FAILURES) > MAX_LOGIN_BUCKETS:
+        _LOGIN_FAILURES.popitem(last=False)
 
 
 def _prune_login_bucket(bucket: deque[float], now: float) -> None:
@@ -40,20 +63,33 @@ def login_retry_after(remote_addr: str, username: str, *, now: Optional[float] =
     limits = (LOGIN_IP_MAX_FAILURES, LOGIN_ACCOUNT_MAX_FAILURES)
     with _LOGIN_LOCK:
         for key, limit in zip(keys, limits):
-            bucket = _LOGIN_FAILURES.get(key, deque())
+            bucket = _LOGIN_FAILURES.get(key)
+            if bucket is None:
+                continue
             _prune_login_bucket(bucket, current)
+            if not bucket:
+                _LOGIN_FAILURES.pop(key, None)
+                continue
+            _LOGIN_FAILURES.move_to_end(key)
             if len(bucket) >= limit:
                 return max(1, int(LOGIN_RATE_WINDOW_SECONDS - (current - bucket[0])))
     return 0
 
 
 def record_login_failure(remote_addr: str, username: str, *, now: Optional[float] = None) -> None:
+    global _LOGIN_RECORD_COUNT
     current = time.monotonic() if now is None else now
     with _LOGIN_LOCK:
+        _LOGIN_RECORD_COUNT += 1
+        if _LOGIN_RECORD_COUNT % _LOGIN_CLEANUP_INTERVAL == 0 or len(_LOGIN_FAILURES) >= MAX_LOGIN_BUCKETS:
+            _prune_login_buckets(current)
         for key in _login_bucket_keys(remote_addr, username):
             bucket = _LOGIN_FAILURES.setdefault(key, deque())
             _prune_login_bucket(bucket, current)
             bucket.append(current)
+            _LOGIN_FAILURES.move_to_end(key)
+        while len(_LOGIN_FAILURES) > MAX_LOGIN_BUCKETS:
+            _LOGIN_FAILURES.popitem(last=False)
 
 
 def clear_login_failures(remote_addr: str, username: str) -> None:
