@@ -128,7 +128,6 @@
         .day-actions .leave-action { width: 100%; white-space: nowrap; }
         .day-actions .leave-action { width: auto; min-height: 30px; padding: .2rem .55rem !important; font-size: .7rem !important; line-height: 1.1; }
         .swipe-hint { display: none; color: #737780; font-size: .75rem; }
-        .mobile-actionbar { display: none; }
         .dark-theme .employee-name { color: var(--text-color); }
         .dark-theme .employee-name:hover { color: #e4e4e7; }
         .dark-theme .app-brand-mark { background: linear-gradient(145deg,#52525b,#27272a); box-shadow: 0 8px 20px rgba(0,0,0,.28); }
@@ -148,12 +147,6 @@
             .request-item { align-items: flex-start !important; gap: 12px; flex-direction: column; }
             .request-actions { width: 100%; }
             .request-actions form, .request-actions button { flex: 1; }
-            .mobile-actionbar { position: fixed; z-index: 1030; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 7px; border: 1px solid var(--card-border); border-radius: 18px; background: rgba(255,255,255,.92); box-shadow: 0 8px 28px rgba(0,0,0,.18); backdrop-filter: none; }
-            .mobile-actionbar a, .mobile-actionbar button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 12px; background: transparent; color: #2d3440; font: 600 .78rem/1.1 system-ui,sans-serif; text-decoration: none; }
-            .mobile-actionbar a:active, .mobile-actionbar button:active { background: rgba(10,132,255,.12); }
-            .dark-theme .mobile-actionbar { background: rgba(24,24,27,.96); border-color: #3f3f46; }
-            .dark-theme .mobile-actionbar a, .dark-theme .mobile-actionbar button { color: #f4f5f7; }
-            body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
         }
         @media (max-width: 480px) {
             .container { width: calc(100% - 20px); }
@@ -177,7 +170,6 @@
         @media (max-width: 350px) {
             .header-actions { grid-template-columns: 42px 42px minmax(0,1fr); }
             .header-actions > a[href="/logout"] { font-size: .77rem; }
-            .mobile-actionbar a, .mobile-actionbar button { font-size: .7rem; }
         }
 
 
@@ -238,6 +230,16 @@
         .employee-metrics { display: grid; gap: 6px; margin-bottom: 12px; padding: 10px 11px; border: 1px solid var(--card-border); border-radius: 14px; background: color-mix(in srgb,var(--card-bg) 82%,var(--bg-color)); font-size: .73rem; }
         .employee-metric { display: flex; justify-content: space-between; gap: 8px; color: var(--muted-color); }
         .employee-metric strong { color: var(--text-color); font-weight: 750; white-space: nowrap; }
+        .employee-row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .employee-row-actions .calendar-export-link, .employee-cycle-menu > summary { min-height: 32px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--card-bg); color: var(--muted-color); font-size: .7rem; font-weight: 650; line-height: 1; text-decoration: none; cursor: pointer; list-style: none; }
+        .employee-cycle-menu > summary::-webkit-details-marker { display: none; }
+        .employee-cycle-menu > summary::after { content: '⌄'; color: var(--brand-color); font-size: .9rem; }
+        .employee-cycle-menu[open] > summary { border-color: color-mix(in srgb,var(--brand-color) 48%,var(--card-border)); color: var(--brand-color); }
+        .employee-cycle-options { position: absolute; z-index: 12; display: flex; gap: 5px; margin-top: 5px; padding: 6px; border: 1px solid var(--card-border); border-radius: 13px; background: var(--card-bg); box-shadow: 0 8px 22px rgba(20,35,60,.16); }
+        .employee-cycle-menu { position: relative; }
+        .employee-cycle-options form { margin: 0; }
+        .employee-cycle-options .btn { min-height: 32px; padding: 4px 9px; font-size: .72rem; }
+        .dark-theme .employee-row-actions .calendar-export-link, .dark-theme .employee-cycle-menu > summary { background: var(--card-bg); color: var(--muted-color); border-color: var(--card-border); }
         .shift-day { color: #2458be !important; background: #eaf2ff !important; border-color: #d5e4ff !important; }
         .shift-night { color: #4338a5 !important; background: #efedff !important; border-color: #dfdbff !important; }
         .shift-hours { color: #17647a !important; background: #e5f7fb !important; border-color: #c8edf5 !important; }
@@ -257,6 +259,7 @@
         .dark-theme .day-block.is-today { box-shadow: 0 0 0 2px rgba(255,255,255,.14), 0 8px 20px rgba(0,0,0,.2); }
         .dark-theme .app-brand-copy h1 { color: var(--text-color) !important; }
         .dark-theme .app-brand-copy p { color: var(--muted-color); }
+        @media (max-width: 900px) { .employee-cycle-options { position: static; flex-wrap: wrap; box-shadow: none; background: color-mix(in srgb,var(--card-bg) 88%,var(--bg-color)); } }
         .dark-theme .table-apple th { color: var(--muted-color); }
         @media (max-width: 900px) {
             .schedule-toolbar { align-items: flex-start; }
@@ -331,7 +334,6 @@
         .back-to-launcher:focus-visible { outline: 3px solid var(--brand-color); outline-offset: 3px; }
         .back-to-launcher .back-arrow { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; border-radius: 50%; background: var(--brand-strong); color: #fff; font-size: 1rem; font-weight: 800; line-height: 1; }
         .back-to-launcher[hidden] { display: none !important; }
-        .back-to-launcher.with-mobile-actionbar { bottom: calc(78px + env(safe-area-inset-bottom)); }
         .launcher-icon { position: relative; display: flex; min-width: 0; min-height: 100px; align-items: center; flex-direction: column; gap: 7px; padding: 8px 5px; border: 1px solid transparent; border-radius: 18px; background: transparent; color: var(--text-color); text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
         .launcher-icon:hover { border-color: var(--card-border); background: color-mix(in srgb, var(--brand-color) 5%, var(--card-bg)); }
         .launcher-glyph { display: grid; width: 54px; height: 54px; flex: 0 0 54px; place-items: center; border-radius: 17px; color: #fff; font-size: 25px; box-shadow: 0 6px 14px rgba(25,50,90,.16), inset 0 1px 0 rgba(255,255,255,.35); }
@@ -676,14 +678,19 @@
                                 {% endif %}
                             </div>
 
-                            <div class="d-flex gap-1 flex-wrap">
+                            <div class="employee-row-actions">
                                 {% if current_user.id == emp.id %}
-                                    <a href="/export-calendar" class="btn btn-sm btn-outline-dark apple-btn" style="font-size: 0.7rem;">🗓 Календарь</a>
+                                    <a href="/export-calendar" class="btn btn-sm btn-outline-dark apple-btn calendar-export-link">🗓 Календарь</a>
                                 {% endif %}
                                 {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
-                                    <form action="/apply-template/{{ emp.id }}/2_2" method="post" class="m-0"><button type="submit" class="btn btn-sm btn-light border apple-btn" style="font-size: 0.7rem;">2/2</button></form>
-                                    <form action="/apply-template/{{ emp.id }}/3_3" method="post" class="m-0"><button type="submit" class="btn btn-sm btn-light border apple-btn" style="font-size: 0.7rem;">3/3</button></form>
-                                    <form action="/apply-template/{{ emp.id }}/5_2" method="post" class="m-0"><button type="submit" class="btn btn-sm btn-light border apple-btn" style="font-size: 0.7rem;">5/2</button></form>
+                                    <details class="employee-cycle-menu">
+                                        <summary>Шаблон смен</summary>
+                                        <div class="employee-cycle-options" aria-label="Выбрать цикл смен">
+                                            <form action="/apply-template/{{ emp.id }}/2_2" method="post"><button type="submit" class="btn btn-sm btn-light border apple-btn">2 / 2</button></form>
+                                            <form action="/apply-template/{{ emp.id }}/3_3" method="post"><button type="submit" class="btn btn-sm btn-light border apple-btn">3 / 3</button></form>
+                                            <form action="/apply-template/{{ emp.id }}/5_2" method="post"><button type="submit" class="btn btn-sm btn-light border apple-btn">5 / 2</button></form>
+                                        </div>
+                                    </details>
                                 {% endif %}
                             </div>
                         </td>
@@ -735,16 +742,9 @@
         </main>
     </div>
 
-    <button type="button" id="backToLauncher" class="back-to-launcher{% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %} with-mobile-actionbar{% endif %}" aria-label="Вернуться к панели быстрого доступа" hidden>
+    <button type="button" id="backToLauncher" class="back-to-launcher" aria-label="Вернуться к панели быстрого доступа" hidden>
         <span class="back-arrow" aria-hidden="true">↑</span>К быстрым действиям
     </button>
-
-    {% if current_user.role in ['Админ', 'Менеджер', 'Оператор'] %}
-    <nav class="mobile-actionbar" aria-label="Быстрые действия">
-        <a href="#staffingSummary"><span aria-hidden="true">👥</span> Смены</a>
-        <a href="#page-top"><span aria-hidden="true">↑</span> Наверх</a>
-    </nav>
-    {% endif %}
 
     <!-- ПЕРЕИСПОЛЬЗУЕМЫЕ МОДАЛЬНЫЕ ОКНА -->
 
