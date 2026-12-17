@@ -60,7 +60,7 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
 ```powershell
 $env:COOKIE_SECURE = "1"
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
+python -m uvicorn main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
 ```
 
 Во втором окне PowerShell:
