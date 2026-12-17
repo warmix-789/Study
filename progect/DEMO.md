@@ -56,11 +56,12 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
 ## Публичный показ через Tuna
 
-Для публичного HTTPS-туннеля останови локальный сервер и запусти его снова с Secure-cookie и явным dev-доверием к заголовку Host от локального туннеля. Эта настройка предназначена только для демо, поскольку сервер ниже привязан к loopback:
+Если журнал показывает `Blocked opaque origin` и `Origin: null`, включи для временного демо только `APP_DEV_ALLOW_NULL_ORIGIN=1`: это разрешение действует лишь в development для HTTP-запроса с loopback-клиента и loopback Host. Не устанавливай `APP_DEV_TRUST_FORWARDED_HOST` в этом случае. Для обычного (не null) Origin этот второй opt-in нужен только если туннель переписывает Host. Останови сервер и запусти его заново с Secure-cookie. Используй только вымышленные данные и закрой доступ к туннелю; не включай эти настройки в production.
 
 ```powershell
 $env:COOKIE_SECURE = "1"
-$env:APP_DEV_TRUST_FORWARDED_HOST = "1"
+$env:APP_DEV_ALLOW_NULL_ORIGIN = "1"
+Remove-Item Env:APP_DEV_TRUST_FORWARDED_HOST -ErrorAction SilentlyContinue
 python -m uvicorn main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
 ```
 
