@@ -92,9 +92,33 @@ async def security_headers_and_origin_guard(request: Request, call_next):
     if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
         fetch_site = request.headers.get("sec-fetch-site", "").lower()
         origin = request.headers.get("origin")
-        request_host = request.headers.get("host", "").lower()
+        request_scheme = request.url.scheme.lower()
+        request_authority = request.headers.get("host", "").strip().lower()
+        # A local HTTPS tunnel may rewrite Host and terminate TLS before Uvicorn.
+        # Only opt into forwarded authority for explicitly enabled development
+        # behind a loopback-only proxy; never trust these headers in production.
+        if APP_ENV != "production" and os.getenv("APP_DEV_TRUST_FORWARDED_HOST") == "1":
+            forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip().lower()
+            forwarded_host = request.headers.get("x-forwarded-host", "").split(",", 1)[0].strip().lower()
+            try:
+                forwarded_authority = urlsplit(f"//{forwarded_host}")
+                valid_forwarded_host = (
+                    bool(forwarded_host)
+                    and forwarded_authority.hostname is not None
+                    and not forwarded_authority.username
+                    and not forwarded_authority.password
+                    and not forwarded_authority.path
+                    and not forwarded_authority.query
+                    and not forwarded_authority.fragment
+                )
+            except ValueError:
+                valid_forwarded_host = False
+            if forwarded_proto in {"http", "https"} and valid_forwarded_host:
+                request_scheme = forwarded_proto
+                request_authority = forwarded_host
+        request_host = request_authority
         allow_null_origin = (
-            origin == "null" and _allow_null_origin_for_local_development(request, request_host)
+            origin == "null" and _allow_null_origin_for_local_development(request, request_authority)
         )
         if fetch_site == "cross-site" and not allow_null_origin:
             blocked_reason = "Cross-site request blocked"
@@ -114,22 +138,24 @@ async def security_headers_and_origin_guard(request: Request, call_next):
         elif origin:
             try:
                 parsed_origin = urlsplit(origin)
+                request_host_parts = urlsplit(f"//{request_host}")
+                origin_scheme = parsed_origin.scheme.lower()
+                origin_port = parsed_origin.port or (443 if origin_scheme == "https" else 80)
+                request_port = request_host_parts.port or (443 if request_scheme == "https" else 80)
                 same_origin = (
-                    parsed_origin.scheme.lower() == request.url.scheme.lower()
-                    and parsed_origin.netloc.lower() == request_host
+                    origin_scheme == request_scheme
+                    and parsed_origin.hostname == request_host_parts.hostname
+                    and origin_port == request_port
                 )
                 # In local development, browsers may use localhost while the
                 # server/proxy reports the equivalent loopback IP (or vice versa).
                 # Keep this exception host- and port-limited, and disable it in production.
                 if not same_origin and APP_ENV != "production":
                     local_hosts = {"localhost", "127.0.0.1", "::1"}
-                    request_authority = urlsplit(f"//{request_host}")
-                    origin_port = parsed_origin.port or (443 if parsed_origin.scheme.lower() == "https" else 80)
-                    request_port = request_authority.port or (443 if request.url.scheme.lower() == "https" else 80)
                     same_origin = (
-                        parsed_origin.scheme.lower() == request.url.scheme.lower()
+                        origin_scheme == request_scheme
                         and parsed_origin.hostname in local_hosts
-                        and request_authority.hostname in local_hosts
+                        and request_host_parts.hostname in local_hosts
                         and origin_port == request_port
                     )
                 if not same_origin:
@@ -137,7 +163,7 @@ async def security_headers_and_origin_guard(request: Request, call_next):
                     logging.getLogger("uvicorn.error").warning(
                         "Blocked request origin mismatch: origin=%r scheme=%r host=%r",
                         origin,
-                        request.url.scheme,
+                        request_scheme,
                         request_host,
                     )
             except ValueError:

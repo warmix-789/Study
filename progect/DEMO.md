@@ -56,10 +56,11 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
 ## Публичный показ через Tuna
 
-Для публичного HTTPS-туннеля останови локальный сервер и запусти его снова с Secure-cookie:
+Для публичного HTTPS-туннеля останови локальный сервер и запусти его снова с Secure-cookie и явным dev-доверием к заголовку Host от локального туннеля. Эта настройка предназначена только для демо, поскольку сервер ниже привязан к loopback:
 
 ```powershell
 $env:COOKIE_SECURE = "1"
+$env:APP_DEV_TRUST_FORWARDED_HOST = "1"
 python -m uvicorn main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
 ```
 

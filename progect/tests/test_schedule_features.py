@@ -81,6 +81,29 @@ class ScheduleFeatureTests(unittest.TestCase):
         self.assertIn("samesite=strict", session_cookie)
         return response
 
+    def test_tunnel_forwarded_host_is_opt_in_and_matches_public_origin(self):
+        headers = {
+            "Origin": "https://demo-tunnel.example",
+            "Host": "127.0.0.1:8000",
+            "X-Forwarded-Proto": "https",
+            "X-Forwarded-Host": "demo-tunnel.example",
+            "Sec-Fetch-Site": "same-origin",
+        }
+        blocked = self.client.post(
+            "/login",
+            data={"username": "missing_user", "password": "wrong-password"},
+            headers=headers,
+        )
+        self.assertEqual(blocked.status_code, 403)
+
+        with patch.dict(os.environ, {"APP_DEV_TRUST_FORWARDED_HOST": "1"}):
+            allowed = self.client.post(
+                "/login",
+                data={"username": "missing_user", "password": "wrong-password"},
+                headers=headers,
+            )
+        self.assertNotEqual(allowed.status_code, 403)
+
     def test_null_origin_opt_in_is_limited_to_loopback_development(self):
         request = SimpleNamespace(
             url=SimpleNamespace(scheme="http"),
