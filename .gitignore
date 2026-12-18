@@ -1,0 +1,25 @@
+/progect/demo.db
+/progect/demo.db-shm
+/progect/demo.db-wal
+/progect/.session-secret
+/progect/__pycache__/
+/progect/tests/__pycache__/
+
+# Local databases and personal-data backups
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db-backup*
+/progect/company_schedule.xlsx
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]

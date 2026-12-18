@@ -88,6 +88,13 @@ class Teacher(db.Model):
         nullable=True,
     )
 
+    student_id = db.Column(
+        db.Integer,
+        db.ForeignKey("student.id", ondelete="SET NULL"),
+        nullable=True,
+        unique=True,
+    )
+
     classroom = db.relationship(
         "Classroom",
         back_populates="teachers",
